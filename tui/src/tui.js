@@ -1,4 +1,4 @@
-// The programs Rex runs in a pane: the watchlist, the detail layer, and the
+// The programs Pulse runs in a terminal (and Rex runs in a pane): the watchlist, the detail layer, and the
 // add prompt. Everything they print comes from format.js.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { createStore } from "./store.js";
 import { detailScreen, fit, pane, palette, wrap } from "./format.js";
 
 export const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
-const HEADERS = { "User-Agent": `Pulse-Rex/${VERSION}`, Accept: "application/json" };
+const HEADERS = { "User-Agent": `Pulse-TUI/${VERSION}`, Accept: "application/json" };
 // Points sent along to the detail layer; plenty for a chart a terminal wide.
 const DETAIL_POINTS = 160;
 
@@ -111,7 +111,7 @@ function host(store) {
   };
 }
 
-/** Opens one ticker's day in a Rex floating layer; false when this isn't a Rex pane or it failed. */
+/** In Rex, opens one ticker's day in a floating layer; false anywhere else (the pane then shows it inline) or when it failed. */
 function openLayer(quote, bin) {
   const session = process.env.REX_SESSION;
   if (!session) return false;
@@ -298,7 +298,7 @@ export async function runDetail(json) {
   let quote;
   try { quote = JSON.parse(json); } catch { quote = null; }
   if (!quote?.symbol) {
-    process.stderr.write("pulse-rex detail: expected --quote with a quote from the Pulse pane.\n");
+    process.stderr.write("pulse-tui detail: expected --quote with a quote from the Pulse pane.\n");
     process.exit(2);
   }
   const term = screen();

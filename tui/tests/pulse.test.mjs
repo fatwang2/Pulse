@@ -1,5 +1,6 @@
-// node --test rex/tests/*.test.mjs  (src/ imports nothing from Rex; the Lua is checked with `rex config check`)
+// node --test tui/tests/*.test.mjs  (src/ imports nothing from Rex; the Lua is checked with `rex config check`)
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { PULSE_URLS } from "../src/quotes.js";
 import { PLAIN, band, cells, chartRows, detailScreen, fit, pane, strip, palette, wrap } from "../src/format.js";
 import { BEGIN, END, configPath, loaderBlock, stablePaths, withBlock } from "../src/install.js";
-import { createStore } from "../src/store.js";
+import { createStore, legacyFile, storeDir } from "../src/store.js";
 import { Watchlist } from "../src/watchlist.js";
 import { keys } from "../src/tui.js";
 
@@ -25,11 +26,11 @@ test("quotes.js and watchlist.js match the Herdr mod's", () => {
   }
 });
 
-test("links to Pulse for Mac are tagged as coming from Rex", () => {
+test("links to Pulse for Mac are tagged as coming from the TUI", () => {
   for (const url of Object.values(PULSE_URLS)) {
     const link = new URL(url);
     assert.equal(link.origin, "https://www.pulseticker.app");
-    assert.equal(link.searchParams.get("utm_source"), "rex");
+    assert.equal(link.searchParams.get("utm_source"), "tui");
     assert.equal(link.searchParams.get("utm_medium"), "plugin");
   }
 });
@@ -127,7 +128,7 @@ test("keys are read from raw terminal input", () => {
 // ---------------------------------------------------------------------------
 
 test("the watchlist file is shared: one process's edit is the next one's list", () => {
-  const dir = mkdtempSync(join(tmpdir(), "pulse-rex-"));
+  const dir = mkdtempSync(join(tmpdir(), "pulse-tui-"));
   try {
     const host = (store) => ({ load: store.load, save: store.save, fetch: async () => { throw new Error("offline"); }, now: () => NOW, sleep: async () => {}, changed() {} });
     const one = new Watchlist(host(createStore(dir)));
@@ -143,15 +144,57 @@ test("the watchlist file is shared: one process's edit is the next one's list", 
   }
 });
 
+test("a watchlist left by Pulse for Rex is read until this edition saves its own", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pulse-tui-legacy-"));
+  try {
+    const env = { HOME: dir };
+    assert.equal(storeDir(env), join(dir, ".config", "pulse-tui"));
+    assert.equal(storeDir({ ...env, PULSE_REX_HOME: "/r" }), "/r");
+    assert.equal(storeDir({ ...env, PULSE_TUI_HOME: "/t", PULSE_REX_HOME: "/r" }), "/t");
+    assert.equal(legacyFile({ ...env, PULSE_TUI_HOME: "/t" }), null);
+    const legacy = legacyFile(env);
+    mkdirSync(join(dir, ".config", "pulse-rex"), { recursive: true });
+    writeFileSync(legacy, JSON.stringify({ symbols: ["TSLA"], paused: false }));
+    const store = createStore(storeDir(env), legacy);
+    assert.deepEqual(store.load().symbols, ["TSLA"]);
+    store.save({ symbols: ["TSLA", "AAPL"], paused: false });
+    assert.deepEqual(store.load().symbols, ["TSLA", "AAPL"]);
+    assert.deepEqual(JSON.parse(readFileSync(legacy, "utf8")).symbols, ["TSLA"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the CLI runs as pulse-tui and pulse, with Rex's setup under `rex`", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pulse-tui-cli-"));
+  try {
+    const bin = here("../bin/pulse-tui.js");
+    const run = (argv0, ...args) => spawnSync(process.execPath, [argv0, ...args],
+      { encoding: "utf8", env: { ...process.env, PULSE_TUI_HOME: dir, REX_CONFIG: join(dir, "init.lua") } });
+    assert.match(run(bin, "--help").stdout, /pulse-tui rex install/);
+    const alias = join(dir, "pulse");
+    symlinkSync(bin, alias);
+    assert.match(run(alias, "--help").stdout, /^pulse — /);
+    assert.equal(run(bin, "add", "NVDA", "0700.hk").status, 0);
+    assert.match(run(alias, "list").stdout, /0700\.HK/);
+    const bad = run(bin, "rex", "add");
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /pulse-tui rex install/);
+    assert.equal(JSON.parse(readFileSync(here("../package.json"), "utf8")).bin.pulse, "bin/pulse-tui.js");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("install adds one marked block at the end of init.lua, and uninstall takes it back out", () => {
-  const block = loaderBlock("/opt/pulse/lua/pulse.lua", ["/usr/bin/node", '/opt/pu"lse/bin/pulse-rex.js']);
-  assert.match(block, /dofile\("\/opt\/pulse\/lua\/pulse\.lua"\)\.setup\(\{ bin = \{ "\/usr\/bin\/node", "\/opt\/pu\\"lse\/bin\/pulse-rex\.js" \} \}\)/);
+  const block = loaderBlock("/opt/pulse/lua/pulse.lua", ["/usr/bin/node", '/opt/pu"lse/bin/pulse-tui.js']);
+  assert.match(block, /dofile\("\/opt\/pulse\/lua\/pulse\.lua"\)\.setup\(\{ bin = \{ "\/usr\/bin\/node", "\/opt\/pu\\"lse\/bin\/pulse-tui\.js" \} \}\)/);
   const config = 'rex.bind("cmd+b", "client.sidebar.toggle")\n';
   const added = withBlock(config, block);
   assert.ok(added.startsWith(config));
   assert.ok(added.trimEnd().endsWith(END));
   assert.equal(withBlock(added, block), added);
-  const replaced = withBlock(added, loaderBlock("/new/pulse.lua", ["pulse-rex"]));
+  const replaced = withBlock(added, loaderBlock("/new/pulse.lua", ["pulse-tui"]));
   assert.equal(replaced.split(BEGIN).length, 2);
   assert.match(replaced, /\/new\/pulse\.lua/);
   assert.equal(withBlock(replaced, null), config);
@@ -160,22 +203,22 @@ test("install adds one marked block at the end of init.lua, and uninstall takes 
 });
 
 test("init.lua gets node and the package through a version manager's stable link", () => {
-  const dir = mkdtempSync(join(tmpdir(), "pulse-rex-node-"));
+  const dir = mkdtempSync(join(tmpdir(), "pulse-tui-node-"));
   try {
-    // …/node/node-v22/{bin/node, lib/node_modules/rex-pulse-ticker}, and …/node/current -> node-v22
+    // …/node/node-v22/{bin/node, lib/node_modules/pulse-tui}, and …/node/current -> node-v22
     const versioned = join(dir, "node", "node-v22");
     mkdirSync(join(versioned, "bin"), { recursive: true });
-    mkdirSync(join(versioned, "lib", "node_modules", "rex-pulse-ticker"), { recursive: true });
+    mkdirSync(join(versioned, "lib", "node_modules", "pulse-tui"), { recursive: true });
     writeFileSync(join(versioned, "bin", "node"), "");
     chmodSync(join(versioned, "bin", "node"), 0o755);
     symlinkSync(versioned, join(dir, "node", "current"));
     const stable = join(dir, "node", "current");
     const paths = stablePaths({ PATH: `/nowhere:${join(stable, "bin")}` }, join(versioned, "bin", "node"),
-      join(versioned, "lib", "node_modules", "rex-pulse-ticker"));
+      join(versioned, "lib", "node_modules", "pulse-tui"));
     assert.equal(paths.node, join(stable, "bin", "node"));
-    assert.equal(paths.bin, join(stable, "lib", "node_modules", "rex-pulse-ticker", "bin", "pulse-rex.js"));
+    assert.equal(paths.bin, join(stable, "lib", "node_modules", "pulse-tui", "bin", "pulse-tui.js"));
     // Without such a link, the paths node reports are kept.
-    const plain = stablePaths({ PATH: "/nowhere" }, join(versioned, "bin", "node"), join(versioned, "lib", "node_modules", "rex-pulse-ticker"));
+    const plain = stablePaths({ PATH: "/nowhere" }, join(versioned, "bin", "node"), join(versioned, "lib", "node_modules", "pulse-tui"));
     assert.equal(plain.node, join(versioned, "bin", "node"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -188,7 +231,7 @@ test("init.lua is found the way Rex finds it", () => {
   assert.equal(configPath({ HOME: "/h" }), "/h/.config/rex/init.lua");
 });
 
-test("the Lua names every action pulse-rex's README lists", () => {
+test("the Lua names every action the README lists", () => {
   const lua = readFileSync(here("../lua/pulse.lua"), "utf8");
   const readme = readFileSync(here("../README.md"), "utf8");
   for (const name of lua.matchAll(/name = "(pulse_\w+)"/g)) assert.ok(readme.includes(name[1]), `README misses ${name[1]}`);

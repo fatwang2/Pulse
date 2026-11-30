@@ -1,4 +1,4 @@
-// Adds Pulse to Rex's command palette: a marked block at the end of Rex's
+// `pulse-tui rex install`: adds Pulse to Rex's command palette: a marked block at the end of Rex's
 // init.lua that loads lua/pulse.lua from this package. Nothing else in the
 // file is touched, and the block is checked with `rex config check` before it
 // stays; a failed check puts the file back as it was.
@@ -24,7 +24,7 @@ const luaString = (value) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"
 export function loaderBlock(luaPath, command) {
   return [
     BEGIN,
-    "-- Managed by `pulse-rex install`; `pulse-rex uninstall` removes it.",
+    "-- Managed by `pulse-tui rex install`; `pulse-tui rex uninstall` removes it.",
     `dofile(${luaString(luaPath)}).setup({ bin = { ${command.map(luaString).join(", ")} } })`,
     END,
     "",
@@ -75,9 +75,9 @@ export function stablePaths(env = process.env, execPath = process.execPath, root
     if (real(candidate) === realNode) { node = candidate; break; }
   }
   let pkg = root;
-  const linked = join(dirname(dirname(node)), "lib", "node_modules", "rex-pulse-ticker");
+  const linked = join(dirname(dirname(node)), "lib", "node_modules", "pulse-tui");
   if (linked !== root && real(linked) === real(root)) pkg = linked;
-  return { node, lua: join(pkg, "lua", "pulse.lua"), bin: join(pkg, "bin", "pulse-rex.js") };
+  return { node, lua: join(pkg, "lua", "pulse.lua"), bin: join(pkg, "bin", "pulse-tui.js") };
 }
 
 function packageRoot() {
@@ -121,5 +121,5 @@ export function uninstall() {
   const previous = read(config);
   if (previous === null || !previous.includes(BEGIN)) return `Pulse isn't in ${config}. Nothing to remove.`;
   apply(withBlock(previous, null), previous, config);
-  return `Removed Pulse from ${config}. Your watchlist is kept; delete ~/.config/pulse-rex to remove it too.`;
+  return `Removed Pulse from ${config}. Your watchlist is kept; delete ~/.config/pulse-tui to remove it too.`;
 }

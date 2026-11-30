@@ -1,27 +1,35 @@
 #!/usr/bin/env node
-// pulse-rex: the Pulse watchlist for Rex, and the commands its palette actions run.
+// pulse-tui (also installed as `pulse`): the Pulse watchlist for any terminal,
+// and the commands Rex's palette actions run.
 import { realpathSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { QuoteError } from "../src/quotes.js";
 import { Watchlist } from "../src/watchlist.js";
 import { createStore } from "../src/store.js";
 
-const HELP = `pulse-rex — stock and crypto quotes beside your agents in Rex
+const name = basename(process.argv[1] ?? "") === "pulse" ? "pulse" : "pulse-tui";
+const HELP = `${name} — stock and crypto quotes in your terminal
 
 Usage:
-  pulse-rex install           add Pulse to Rex's command palette (edits Rex's init.lua)
-  pulse-rex uninstall         take it out again
-  pulse-rex                   run the watchlist in this terminal
-  pulse-rex add SYMBOL...     add tickers: AAPL, 0700.HK, ^GSPC, BTC/USDT
-  pulse-rex remove SYMBOL...  remove tickers
-  pulse-rex pause | resume | toggle-pause
-  pulse-rex refresh           ask open Pulse panes for a round now
-  pulse-rex list              print the watchlist
-  pulse-rex --version
+  ${name}                   run the watchlist in this terminal
+  ${name} add SYMBOL...     add tickers: AAPL, 0700.HK, ^GSPC, BTC/USDT
+  ${name} remove SYMBOL...  remove tickers
+  ${name} pause | resume | toggle-pause
+  ${name} refresh           ask open Pulse panes for a round now
+  ${name} list              print the watchlist
+  ${name} rex install       add Pulse to Rex's command palette (edits Rex's init.lua)
+  ${name} rex uninstall     take it out again
+  ${name} --version
 `;
 
 const self = [process.execPath, realpathSync(fileURLToPath(import.meta.url))];
-const [command = "tui", ...args] = process.argv.slice(2);
+let [command = "tui", ...args] = process.argv.slice(2);
+// `install` and `uninstall` are what Pulse for Rex called them; they still work.
+if (command === "rex") {
+  const [sub, ...rest] = args;
+  [command, args] = sub === "install" || sub === "uninstall" ? [sub, rest] : ["rex-usage", []];
+} else if (command === "install" || command === "uninstall") process.stderr.write(`(now \`${name} rex ${command}\`)\n`);
 
 function editor() {
   const store = createStore();
@@ -58,7 +66,7 @@ async function main() {
           const { runPrompt } = await import("../src/tui.js");
           return runPrompt();
         }
-        fail(`Usage: pulse-rex ${command} SYMBOL...`);
+        fail(`Usage: ${name} ${command} SYMBOL...`);
       }
       const { watch } = editor();
       for (const symbol of args) {
@@ -95,6 +103,9 @@ async function main() {
       console.log(VERSION);
       return;
     }
+    case "rex-usage":
+      fail(`Usage: ${name} rex install | ${name} rex uninstall`);
+      return;
     case "--help": case "-h": case "help":
       process.stdout.write(HELP);
       return;

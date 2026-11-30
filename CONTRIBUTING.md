@@ -53,9 +53,9 @@ What the checks cover:
 - **Claude Code** tests use its native Mods harness with mocked host APIs and
   make no model calls. For type checking, follow its README's
   declaration-generation instructions.
-- **opencode**, **Herdr** and **Rex** test their shared quote and watchlist code
-  with `node --test`; the opencode and Rex copies must match Herdr's, and tests
-  check it. Rex also tests that every line it draws fits its pane.
+- **opencode**, **Herdr** and **TUI** test their shared quote and watchlist code
+  with `node --test`; the opencode and TUI copies must match Herdr's, and tests
+  check it. The TUI also tests that every line it draws fits its pane.
 - **Metrix.Bar** tests check that `metrix/index.json` matches `pulse.bar` (its
   SHA-256 and version), the declared hosts, and the Worker's symbol, search and
   formatting rules. Rebuild the index after every change to `pulse.bar`; see
@@ -77,7 +77,7 @@ change works, try it there:
 | Claude Code | Load the plugin in Claude Code, and in Claude Desktop's Code tab if the change touches the panel |
 | opencode | Install the packed package in a real opencode v1 and v2, not only from a checkout |
 | Herdr | `herdr-app check` on the mod, then run it in Herdr; each `preview.png` is a real screenshot |
-| Rex | `rex config check` on an `init.lua` that loads `rex/lua/pulse.lua`, then `rex do <that file> --action pulse_open` and a look at the pane and its layer |
+| TUI | Run `pulse-tui` in a plain terminal and in tmux; `rex config check` on an `init.lua` that loads `tui/lua/pulse.lua`, then `rex do <that file> --action pulse_open` and a look at the pane and its layer |
 | Metrix.Bar | `POST /v0/validate` and `POST /v0/check` with fixtures and steps, then the installed dashboard |
 | Omarchy | The bar and panel in an Omarchy 4 session |
 | Raycast | `npm run dev` in `raycast/`, then the command in Raycast |
@@ -91,7 +91,7 @@ acceptance.
 Each edition is released on its own; versions and changelogs stay separate.
 Existing `v0.*` tags belong to the historical Mac app and must not be reused
 for open-source releases. Release steps are in each edition's AGENTS.md; for
-example, opencode and Rex publish to npm from `opencode-v*` and `rex-v*` tags, Raycast is
+example, opencode and the TUI publish to npm from `opencode-v*` and `tui-v*` tags, Raycast is
 submitted to the Store only from the owner's Mac, and Metrix.Bar users receive
 whatever `metrix/index.json` on `main` describes. See also the
 [transition notes](docs/repository-transition.md).
@@ -99,7 +99,7 @@ whatever `metrix/index.json` on `main` describes. See also the
 ## Issues and changes
 
 Name the edition when you report an issue: **Claude Code**, **opencode**,
-**Herdr**, **Rex**, **Metrix.Bar**, **Omarchy**, **Raycast**, **Pulse MCP**, **current
+**Herdr**, **TUI**, **Metrix.Bar**, **Omarchy**, **Raycast**, **Pulse MCP**, **current
 commercial Mac** or **historical Mac**. Include the relevant application and
 host versions and the steps to reproduce. Remove credentials and private
 financial information from logs and screenshots. Report security issues

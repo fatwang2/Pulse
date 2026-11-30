@@ -1,17 +1,26 @@
-// Where Pulse for Rex keeps the watchlist: one JSON file, shared by every
-// Pulse pane and by the `pulse-rex` commands that Rex's palette runs. A second
-// file is only touched, to ask running panes for a refresh.
+// Where Pulse TUI keeps the watchlist: one JSON file, shared by every Pulse
+// pane and by the `pulse-tui` commands (Rex's palette runs them too). A second
+// file is only touched, to ask running panes for a refresh. Before the first
+// save, a watchlist left by Pulse for Rex (~/.config/pulse-rex) is read.
 import { mkdirSync, readFileSync, renameSync, statSync, unwatchFile, watchFile, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+const configHome = (env) => env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config");
+
 export function storeDir(env = process.env) {
+  if (env.PULSE_TUI_HOME) return env.PULSE_TUI_HOME;
   if (env.PULSE_REX_HOME) return env.PULSE_REX_HOME;
-  const config = env.XDG_CONFIG_HOME || join(env.HOME || homedir(), ".config");
-  return join(config, "pulse-rex");
+  return join(configHome(env), "pulse-tui");
 }
 
-export function createStore(dir = storeDir()) {
+/** Pulse for Rex's watchlist, read once until this edition saves its own; none when a home is set. */
+export function legacyFile(env = process.env) {
+  if (env.PULSE_TUI_HOME || env.PULSE_REX_HOME) return null;
+  return join(configHome(env), "pulse-rex", "watchlist.json");
+}
+
+export function createStore(dir = storeDir(), legacy = dir === storeDir() ? legacyFile() : null) {
   const file = join(dir, "watchlist.json");
   const refresh = join(dir, "refresh");
   const watched = [];
@@ -19,7 +28,11 @@ export function createStore(dir = storeDir()) {
     file,
     /** The saved preferences, or undefined before the first edit (the starter list then applies). */
     load() {
-      try { return JSON.parse(readFileSync(file, "utf8")); } catch { return undefined; }
+      for (const path of [file, legacy]) {
+        if (!path) continue;
+        try { return JSON.parse(readFileSync(path, "utf8")); } catch { /* next */ }
+      }
+      return undefined;
     },
     save(preferences) {
       mkdirSync(dir, { recursive: true });

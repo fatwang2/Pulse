@@ -1,15 +1,15 @@
--- Pulse for Rex: a stock and crypto watchlist beside your agents.
+-- Pulse TUI in Rex: a stock and crypto watchlist beside your agents.
 --
--- `pulse-rex install` loads this from Rex's config (init.lua):
+-- `pulse-tui rex install` loads this from Rex's config (init.lua):
 --
---   dofile("/path/to/lua/pulse.lua").setup({ bin = { "/path/to/node", "/path/to/pulse-rex.js" } })
+--   dofile("/path/to/lua/pulse.lua").setup({ bin = { "/path/to/node", "/path/to/pulse-tui.js" } })
 --
--- The watchlist is a terminal program (`pulse-rex`) in a pane. These actions
+-- The watchlist is a terminal program (`pulse-tui`) in a pane. These actions
 -- open it, and change the saved list through the same program; every open
 -- Pulse pane picks a change up within a second.
 --
 -- setup options:
---   bin    the command that runs pulse-rex, as a list
+--   bin    the command that runs pulse-tui, as a list
 --   width  columns for the Pulse pane (default 48)
 --   keys   { open = "cmd+shift+u", add = "...", refresh = "...", pause = "..." }; none by default
 
@@ -21,7 +21,7 @@ local LABEL = "Pulse"
 
 function M.setup(opts)
   opts = opts or {}
-  local bin = opts.bin or { "pulse-rex" }
+  local bin = opts.bin or { "pulse-tui" }
   if type(bin) == "string" then bin = { bin } end
   local width = opts.width or 48
 
@@ -32,7 +32,7 @@ function M.setup(opts)
     return out
   end
 
-  -- Pulse runs on this Mac; a pane on a remote host would have no pulse-rex.
+  -- Pulse runs on this Mac; a pane on a remote host would have no pulse-tui.
   local function local_only(ctx)
     if ctx.server ~= nil then
       error("Pulse: open it from a session on this Mac. Remote hosts aren't supported yet.", 0)
@@ -42,7 +42,7 @@ function M.setup(opts)
   local function run(...)
     local result, err = rex.exec(argv(...), { timeout = 10 })
     if result == nil then
-      error("Pulse: couldn't run pulse-rex (" .. tostring(err) .. "). Reinstall it, then run `pulse-rex install`.", 0)
+      error("Pulse: couldn't run pulse-tui (" .. tostring(err) .. "). Reinstall it, then run `pulse-tui rex install`.", 0)
     end
     if not result.ok then
       local text = result.stderr ~= "" and result.stderr or result.stdout
@@ -87,7 +87,7 @@ function M.setup(opts)
         return
       end
       -- Rex sizes splits by fraction, so turn the wanted width into one. The
-      -- app evens out a new split once it shows, so pulse-rex moves the border
+      -- app evens out a new split once it shows, so pulse-tui moves the border
       -- itself after it starts (--beside, --ratio).
       local command = argv()
       local size = rex.block.call(TERMINAL, "size", { block_id = ctx.block_id })

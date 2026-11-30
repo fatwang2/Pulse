@@ -1,22 +1,24 @@
 {
-  "name": "rex-pulse-ticker",
-  "version": "0.1.0",
-  "description": "Stock and crypto quotes in a Rex pane beside your agents, from the makers of Pulse for Mac",
+  "name": "pulse-tui",
+  "version": "0.2.0",
+  "description": "Stock and crypto quotes in any terminal (Ghostty, iTerm2, tmux, SSH, Rex), from the makers of Pulse for Mac",
   "type": "module",
   "license": "MIT",
   "author": "fatwang2",
-  "homepage": "https://github.com/fatwang2/Pulse/tree/main/rex#readme",
+  "homepage": "https://github.com/fatwang2/Pulse/tree/main/tui#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fatwang2/Pulse.git",
-    "directory": "rex"
+    "directory": "tui"
   },
   "bugs": {
     "url": "https://github.com/fatwang2/Pulse/issues"
   },
   "keywords": [
-    "rex",
     "terminal",
+    "cli",
+    "rex",
+    "tmux",
     "tui",
     "stocks",
     "crypto",
@@ -24,7 +26,8 @@
     "watchlist"
   ],
   "bin": {
-    "pulse-rex": "bin/pulse-rex.js"
+    "pulse-tui": "bin/pulse-tui.js",
+    "pulse": "bin/pulse-tui.js"
   },
   "files": [
     "bin",

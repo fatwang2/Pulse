@@ -16,7 +16,7 @@ const ESC = "\x1b[";
 const rgb = (hex) => `38;2;${parseInt(hex.slice(1, 3), 16)};${parseInt(hex.slice(3, 5), 16)};${parseInt(hex.slice(5, 7), 16)}`;
 const sgr = (code) => (text) => (text ? `${ESC}${code}m${text}${ESC}0m` : "");
 
-/** Terminal colors, so the pane follows the Rex theme; Pulse's blue is the one fixed color. */
+/** Terminal colors, so the pane follows the terminal's theme; Pulse's blue is the one fixed color. */
 export function palette(dark = true) {
   return {
     bold: sgr("1"),
@@ -206,7 +206,7 @@ const keysLine = (width) => (cells(KEYS) <= width ? KEYS : fit(SHORT_KEYS, width
 // ---------------------------------------------------------------------------
 // The pane
 
-/** A pane this many rows tall or less draws the one-line band. Rex's shortest pane is five rows. */
+/** A pane this many rows tall or less draws the one-line band. (Rex's shortest pane is five rows.). */
 export const BAND_ROWS = 6;
 
 /**

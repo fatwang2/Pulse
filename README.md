@@ -39,6 +39,12 @@ downloads, and current purchase terms, or get Pulse from the
 Pulse for Mac is a paid app with a **30-day full-feature trial**, followed by
 a **one-time purchase**. See [pricing and downloads](https://www.pulseticker.app/buy).
 
+The website version can also be installed with [Homebrew](https://brew.sh/):
+
+```sh
+brew install --cask fatwang2/tap/pulse-ticker
+```
+
 Pulse for Mac includes **Pulse MCP**, a local MCP server that gives Claude Code,
 Claude Desktop, Cursor, Codex, VS Code and other MCP clients quotes, symbol
 search, watchlists and positions over `127.0.0.1`. See the

@@ -10,7 +10,7 @@
   "license": "MIT",
   "homepage": "https://github.com/fatwang2/Pulse/tree/main/plugins/claude-code",
   "repository": "https://github.com/fatwang2/Pulse",
-  "icon": "./icon.svg",
+  "icon": "./icon.png",
   "documentationUrl": "https://www.pulseticker.app/claude-code",
   "supportUrl": "https://github.com/fatwang2/Pulse/issues",
   "privacyPolicyUrl": "https://www.pulseticker.app/privacy#pulse-cc",

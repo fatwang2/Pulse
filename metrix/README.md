@@ -45,9 +45,16 @@ limit, Pulse installs disabled until you remove one or upgrade.
 - Right-click a row to move it to the top, up or down, or remove it.
 - Click a ticker for its day; Esc goes back. ⌘R refreshes.
 - Settings: **Starting watchlist** (editing it replaces the panel's list),
-  **Menu bar** and **Up / down colors** (green up or red up).
+  **Menu bar** (the first ticker's quote with today's line, the quote alone,
+  or the Pulse icon) and **Up / down colors** (green up or red up).
+- **Widgets**: add Pulse from the system widget picker. The small widget shows
+  the first ticker with its line; medium and large list the watchlist.
+- **Notch** (Metrix.Bar Plus): the first ticker and its change sit beside the
+  camera; the expanded island lists the top of the watchlist, and a click
+  opens the panel.
 
-Quotes refresh every minute. Stock prices are Yahoo's regular-session quotes;
+Quotes refresh every minute; on battery power they wait until you open the
+panel or the island, or press Refresh. Stock prices are Yahoo's regular-session quotes;
 exchange delays vary and are shown when Yahoo reports them. Crypto changes and
 lines are 24-hour. A quote from an earlier day carries its date. The interface
 is in English or Chinese, following your system language; names follow it
@@ -56,7 +63,7 @@ too where the catalog has them.
 Positions and P&L, US pre-market and after-hours charts, candlesticks from
 5 minutes to monthly, a rotating menu bar ticker and named watchlists are in
 [Pulse for Mac](https://www.pulseticker.app/?utm_source=metrixbar&utm_medium=readme),
-free to try for 30 days.
+free to try for 14 days.
 
 ## Privacy
 

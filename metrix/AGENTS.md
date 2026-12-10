@@ -16,8 +16,9 @@
   `www.pulseticker.app` (the symbol catalog, at most once a day). Search runs
   over that catalog on the user's computer: never send what they type to a
   search API. Its ranking is ported from `raycast/src/lib/search.ts` (the Mac
-  app's SymbolSearchIndex); keep them in step. The only API beyond fetch is
-  `$metrix.openURL` on a Pulse link, on a click. Keep README, `<docs>` and code
+  app's SymbolSearchIndex); keep them in step. The only APIs beyond fetch are
+  `$metrix.openURL` on a Pulse link, on a click, `$metrix.panel.open` from the
+  notch, and the read-only `caniuse` / `outputs` / `platform`. Keep README, `<docs>` and code
   in step on hosts, storage and behavior.
 - Promote Pulse for Mac only (the footer link, the detail card, the tray menu,
   the README); name no other edition. Links carry `utm_source=metrixbar`.
@@ -25,4 +26,9 @@
   as real time. Crypto never waits on Yahoo.
 - Sizes, colors and layout follow Pulse for Mac's watchlist within Metrix.Bar's
   native components; the interface is English and Chinese.
+- Surfaces: panel, menu bar (`tray.content` line where `caniuse` allows, else
+  `tray.title`), system widgets (static: show when they were drawn) and the
+  notch (wings hold four characters). Check each with the `/v0/check`
+  screenshot targets `tray.content`, `widget.*` and `notch.*`. Metadata,
+  inputs and docs carry `zh-Hans` / `zh-Hant` locales.
 - Never put a Metrix.Bar local API token in this repository, a fixture or a log.

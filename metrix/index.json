@@ -8,7 +8,7 @@
       "id": "pulse",
       "name": "Pulse for Metrix.Bar",
       "protocol_version": "0",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "finance",
       "placements": [
         "menubar"
@@ -47,7 +47,7 @@
         }
       ],
       "file": "pulse.bar",
-      "sha256": "0eec2e39fb20d9c466aca1fda34b767ef3d93505f7f16ffcb33d3d665d2269a7"
+      "sha256": "b3af3ff1b03c9a3cf6dd2c59aefdc2a0bff1cd6bffcd297179d923889d510ec3"
     }
   ]
 }

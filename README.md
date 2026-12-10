@@ -21,7 +21,7 @@ server built into Pulse for Mac.
 | **Pulse for Herdr** | Herdr | Watchlist docked beside your agents, with a detail view | Open source, MIT | [Guide](herdr/README.md) |
 | **Pulse TUI** | Any terminal: Ghostty, iTerm2, tmux, SSH, Rex | Watchlist with the selected ticker's chart and day; a palette action and pane in Rex | Open source, MIT, on npm | [Guide](tui/README.md) |
 | **Pulse for Metrix.Bar** | Metrix.Bar menu bar | Ticker in the menu bar, watchlist with search and a detail view | Open source, MIT | [Guide](metrix/README.md) |
-| **Pulse for Omarchy** | Omarchy 4 bar (Linux) | Prices in the bar, named watchlists, search, charts | Open source, MIT | [Guide](omarchy/README.md) |
+| **Pulse for Omarchy** | Omarchy 4 bar (Linux) | Prices in the bar, named watchlists, search by ticker or name in any of four languages, charts; stocks, indices, metals, forex and crypto | Open source, MIT | [Guide](omarchy/README.md) |
 | **Pulse for Raycast** | Raycast | Search any symbol by ticker or name, with its price and today's chart | Open source, MIT, [Raycast Store](https://www.raycast.com/fatwang266/pulse) | [Guide](raycast/README.md) |
 
 The open-source editions need no account or API key. Stocks and indices come
@@ -167,7 +167,11 @@ See the [Metrix.Bar guide](metrix/README.md) for usage, settings and privacy.
 
 An independent Pulse edition for Omarchy, with market data in the bar, named
 watchlists, symbol search, quote details, charts, and theme-aware presentation.
-Requires Omarchy 4 and its Quickshell shell.
+It covers stocks, ETFs and indices in the US, Hong Kong, China A, Japan, Korea,
+Taiwan and Europe, plus NY metal futures, currency pairs and Binance crypto.
+Search runs on your machine over Pulse's symbol list, by ticker or by name in
+English, Chinese, Japanese or Korean. Requires Omarchy 4 and its Quickshell
+shell.
 
 <img src="omarchy/preview.png" alt="Pulse for Omarchy panel" width="360">
 

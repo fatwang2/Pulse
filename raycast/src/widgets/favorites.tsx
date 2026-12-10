@@ -47,25 +47,9 @@ async function loadCard(): Promise<{ instruments: Instrument[]; pinned: boolean;
   return { instruments, pinned: favorites.length > 0, lines };
 }
 
-// Index names short enough for a quarter-width card.
-const SHORT_NAMES: Record<string, string> = {
-  "Nasdaq Composite": "Nasdaq",
-  "Dow Jones Industrial Average": "Dow Jones",
-  "CBOE Volatility Index": "VIX",
-  "Hang Seng Index": "Hang Seng",
-  "Hang Seng TECH Index": "HS TECH",
-  "Shenzhen Component Index": "Shenzhen",
-  "ChiNext Index": "ChiNext",
-  "KOSPI Composite Index": "KOSPI",
-  "TPEx Index": "TPEx",
-};
-
-/** Tickers for most stocks; short names where the ticker is a number or a caret code. */
+/** Tickers for most stocks; names where the ticker is a number or a caret code. */
 function chartTitle(instrument: Instrument): string {
-  if (instrument.kind === "index") {
-    return SHORT_NAMES[instrument.name] ?? instrument.name.replace(/(?<=.{3})(指数|指數)$/, "");
-  }
-  return /^\d/.test(instrument.symbol) ? instrument.name : instrument.symbol;
+  return instrument.kind === "index" || /^\d/.test(instrument.symbol) ? instrument.name : instrument.symbol;
 }
 
 async function openSearch() {

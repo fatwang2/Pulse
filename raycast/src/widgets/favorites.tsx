@@ -60,7 +60,7 @@ async function openSearch() {
   try {
     await launchCommand({ name: "search-symbol", type: LaunchType.UserInitiated });
   } catch (error) {
-    await showToast({ style: Toast.Style.Failure, title: "Could not open Search Symbol", message: String(error) });
+    await showToast({ style: Toast.Style.Failure, title: "Could not open Search Quotes", message: String(error) });
   }
 }
 
@@ -70,7 +70,7 @@ export default function Favorites() {
   const cardActions = (
     <ActionPanel>
       <Action
-        title={data?.pinned === false ? "Add Favorites in Search Symbol" : "Open Search Symbol"}
+        title={data?.pinned === false ? "Add Favorites in Search Quotes" : "Open Search Quotes"}
         icon={Icon.MagnifyingGlass}
         onAction={openSearch}
       />
@@ -83,7 +83,7 @@ export default function Favorites() {
     <Widget.Charts isLoading={isLoading} actions={cardActions}>
       <Widget.EmptyState
         title={error ? "Prices unavailable" : "No favorites yet"}
-        subtitle={error ? error.message : "Press ⌘⇧P on a symbol in Search Symbol to pin it"}
+        subtitle={error ? error.message : "Press ⌘⇧P on a symbol in Search Quotes to pin it"}
       />
       {(data?.instruments ?? []).map((instrument) => {
         const line = data?.lines[instrument.symbol];
@@ -106,7 +106,7 @@ export default function Favorites() {
             actions={
               <ActionPanel>
                 <Action.OpenInBrowser title="Open Quote" url={quotePageUrl(instrument.symbol)} />
-                <Action title="Open Search Symbol" icon={Icon.MagnifyingGlass} onAction={openSearch} />
+                <Action title="Open Search Quotes" icon={Icon.MagnifyingGlass} onAction={openSearch} />
                 <Action.CopyToClipboard title="Copy Symbol" content={instrument.symbol} />
                 <Action.OpenInBrowser title="Get Pulse for Mac" icon={Icon.Download} url={PULSE_FOR_MAC_URL} />
               </ActionPanel>

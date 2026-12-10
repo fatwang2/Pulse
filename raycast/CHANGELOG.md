@@ -7,6 +7,7 @@
 - Metals: COMEX gold and silver and NYMEX platinum and palladium futures, found as `gold`, `黄金` or `GC`.
 - Forex: currency pairs by code or by name, such as `USDCNY`, `美元人民币` or `EUR/USD`, with a Forex filter.
 - London prices that Yahoo quotes in pence are shown in pounds.
+- Search Symbol is now Search Quotes. Your hotkey and alias for it stay as they are.
 
 ## [Price Colors] - 2026-11-18
 

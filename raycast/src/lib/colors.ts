@@ -1,4 +1,4 @@
-// Which color marks a gain, from the Price Colors preference. Shared by Search Symbol and the widget.
+// Which color marks a gain, from the Price Colors preference. Shared by Search Quotes and the widget.
 import { Color, getPreferenceValues } from "@raycast/api";
 import type { Instrument } from "./symbols";
 

@@ -1,5 +1,5 @@
 // Favorites: the instruments a person pinned, in their order, shared by every
-// command (Search Symbol, the menu bar and the AI tools) through LocalStorage.
+// command (Search Quotes, the menu bar and the AI tools) through LocalStorage.
 import { LocalStorage } from "@raycast/api";
 import type { Instrument, Kind } from "./symbols";
 import { MARKET_LABELS } from "./symbols";

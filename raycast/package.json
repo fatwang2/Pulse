@@ -19,18 +19,21 @@
   "commands": [
     {
       "name": "search-symbol",
-      "title": "Search Symbol",
+      "title": "Search Quotes",
       "subtitle": "Pulse",
       "description": "Find a stock, index, metal, currency pair or crypto pair by ticker or by name in English, Chinese, Japanese or Korean, and see its price and today's chart.",
       "mode": "view",
       "keywords": [
         "stock",
         "quote",
-        "ticker",
+        "symbol",
         "crypto",
-        "market",
+        "gold",
+        "forex",
         "股票",
         "行情",
+        "黄金",
+        "外汇",
         "株価",
         "주식"
       ]
@@ -106,7 +109,7 @@
     {
       "name": "add-favorites",
       "title": "Add Favorites",
-      "description": "Add symbols to the person's Pulse favorites, which Search Symbol and the menu bar show first."
+      "description": "Add symbols to the person's Pulse favorites, which Search Quotes and the menu bar show first."
     },
     {
       "name": "remove-favorites",

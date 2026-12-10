@@ -1,6 +1,6 @@
 # Pulse for Raycast
 
-- A Raycast Store extension: Search Symbol, Favorites in Menu Bar, the
+- A Raycast Store extension: Search Quotes, Favorites in Menu Bar, the
   Favorites widget in Root Search (`src/widgets/favorites.tsx`, needs
   `@raycast/api` 2.16+) and `@pulse` AI tools. Favorites live in Raycast's
   LocalStorage (`favorites-v1`) and every command shares them. The owner

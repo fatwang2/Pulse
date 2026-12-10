@@ -1,4 +1,4 @@
-<bar protocol-version="0" version="1.1.0" id="pulse" title="Pulse for Metrix.Bar"
+<bar protocol-version="0" version="1.1.1" id="pulse" title="Pulse for Metrix.Bar"
      category="finance" description="A lightweight edition of Pulse for Mac: a stock and crypto watchlist with intraday charts, from Yahoo Finance and Binance."
      license="MIT" homepage="https://www.pulseticker.app/" refresh="1m" material="glass"
      widget="true" notch="true" pause-on-battery="true"
@@ -94,7 +94,7 @@ const STRINGS = {
     ctaTip: "Positions and P&L, extended-hours charts, candlesticks, a rotating menu bar ticker and more. Free for 14 days.",
     upsellTitle: "More in Pulse for Mac", upsellBody: "Candlesticks from 5 minutes to monthly, US pre-market and after hours, and your P&L.",
     upsellAction: "Try free for 14 days",
-    openPanel: "Open Pulse", widgetEmpty: "Add tickers in the Pulse panel", widgetLoading: "Loading quotes…",
+    widgetEmpty: "Add tickers in the Pulse panel", widgetLoading: "Loading quotes…",
     more: n => `+${n} more`,
     price: "Price", intraday: "Intraday", last24h: "Last 24 hours", noChart: "No intraday data yet",
     marketData: "Market Data", open: "Open", high: "High", low: "Low", prevClose: "Prev Close", range: "Range %", volume: "Volume",
@@ -121,7 +121,7 @@ const STRINGS = {
     ctaTip: "持仓与盈亏、美股盘前盘后分时、K 线图、菜单栏轮播行情等完整功能，免费试用 14 天",
     upsellTitle: "在 Pulse for Mac 中查看更多", upsellBody: "5 分钟到月 K 的蜡烛图、美股盘前盘后分时，以及你的持仓盈亏。",
     upsellAction: "免费试用 14 天",
-    openPanel: "打开 Pulse", widgetEmpty: "在 Pulse 面板里添加自选", widgetLoading: "正在载入行情…",
+    widgetEmpty: "在 Pulse 面板里添加自选", widgetLoading: "正在载入行情…",
     more: n => `还有 ${n} 个`,
     price: "价格", intraday: "分时", last24h: "近 24 小时", noChart: "暂无分时数据",
     marketData: "行情数据", open: "开盘", high: "最高", low: "最低", prevClose: "昨收", range: "振幅", volume: "成交量",
@@ -1158,7 +1158,6 @@ async function probe() {
 }
 
 const outputsNow = () => { try { return typeof $metrix.outputs === "function" ? $metrix.outputs() : null; } catch { return null; } };
-const openPanel = () => { Promise.resolve().then(() => $metrix.panel.open()).catch(() => { /* no panel here */ }); };
 
 /** Today's line thinned to at most `max` points, on the same session axis as the panel. */
 function linePoints(q, max) {
@@ -1270,7 +1269,6 @@ function notchView() {
   const pct = first ? changePercent(first) : null, color = tint(pct);
   const logo = size => h("Icon", {svg: LOGO, width: size, height: size * 0.77, fontSize: size, textColor: "accent"});
   const expanded = outputsNow()?.notch === "expanded";
-  const showRow = symbol => { selected = symbol; if (mode !== "list") closeAdd(); $metrix.invalidate(); openPanel(); };
   return {
     compact: {
       leading: first
@@ -1293,17 +1291,12 @@ function notchView() {
           h("Text", {fontSize: 12.5, fontWeight: 600, textColor: "text"}, "Pulse"),
           h("Spacer"),
           h("Text", {fontSize: 11, textColor: roundError ? "warning" : "textMuted", singleLine: true},
-            roundError ? T.failed : lastSuccess ? T.updated(localTime(lastSuccess)) : ""),
-          h("Row", {gap: 3, alignItems: "center", paddingX: 6, height: 22, radius: 5,
-              hover: {background: "surfaceHover"}, onClick: () => { selected = null; openPanel(); }},
-            h("Text", {fontSize: 11, fontWeight: 500, textColor: "accent", singleLine: true}, T.openPanel),
-            h("Icon", {svg: ICON.external, width: 10, height: 10, fontSize: 10, textColor: "accent", shrink: 0}))),
+            roundError ? T.failed : lastSuccess ? T.updated(localTime(lastSuccess)) : "")),
         !shown.length
           ? h("Text", {fontSize: 12, textColor: "textMuted", textAlign: "center", padding: 12}, T.widgetEmpty)
           : shown.map(e => {
               const q = quotes[e.symbol], p = q ? changePercent(q) : null, c = tint(p);
-              return h("Row", {key: e.symbol, gap: 10, paddingX: 6, height: 38, radius: 7, alignItems: "center", fillWidth: true,
-                  hover: {background: "surfaceHover"}, ...(q ? {onClick: () => showRow(e.symbol)} : {})},
+              return h("Row", {key: e.symbol, gap: 10, paddingX: 6, height: 38, radius: 7, alignItems: "center", fillWidth: true},
                 titleColumn(nameOf(e.symbol), q ? q.market : marketOf(e.symbol), e.symbol, {width: 120, shrink: 0}),
                 q ? sparkline(q, c, 26, false) : h("Box", {grow: 1, basis: 0, minWidth: 0}),
                 h("Column", {width: 86, gap: 2, alignItems: "end", shrink: 0},

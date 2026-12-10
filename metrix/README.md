@@ -50,8 +50,8 @@ limit, Pulse installs disabled until you remove one or upgrade.
 - **Widgets**: add Pulse from the system widget picker. The small widget shows
   the first ticker with its line; medium and large list the watchlist.
 - **Notch** (Metrix.Bar Plus): the first ticker and its change sit beside the
-  camera; the expanded island lists the top of the watchlist, and a click
-  opens the panel.
+  camera; the expanded island lists the top of the watchlist. Click the island
+  to keep it open; Metrix.Bar's open button there opens the full panel.
 
 Quotes refresh every minute; on battery power they wait until you open the
 panel or the island, or press Refresh. Stock prices are Yahoo's regular-session quotes;

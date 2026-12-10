@@ -17,8 +17,10 @@
   over that catalog on the user's computer: never send what they type to a
   search API. Its ranking is ported from `raycast/src/lib/search.ts` (the Mac
   app's SymbolSearchIndex); keep them in step. The only APIs beyond fetch are
-  `$metrix.openURL` on a Pulse link, on a click, `$metrix.panel.open` from the
-  notch, and the read-only `caniuse` / `outputs` / `platform`. Keep README, `<docs>` and code
+  `$metrix.openURL` on a Pulse link, on a click, and the read-only `caniuse` /
+  `outputs` / `platform`. The island opens the panel with Metrix.Bar's own
+  button: `$metrix.panel.open` from a notch click is canceled, and once
+  deferred it opens a flyout hidden under the island. Keep README, `<docs>` and code
   in step on hosts, storage and behavior.
 - Promote Pulse for Mac only (the footer link, the detail card, the tray menu,
   the README); name no other edition. Links carry `utm_source=metrixbar`.

@@ -8,20 +8,46 @@
       "id": "pulse",
       "name": "Pulse for Metrix.Bar",
       "protocol_version": "0",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "finance",
       "placements": [
         "menubar"
       ],
       "open_mode": "flyout",
       "window_style": "standard",
+      "panel": true,
+      "widget": true,
+      "notch": true,
+      "keep_alive": false,
       "description": "A lightweight edition of Pulse for Mac: a stock and crypto watchlist with intraday charts, from Yahoo Finance and Binance.",
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEzNCAyMTUgNzU2IDU4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNzIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3MCA1MTJIMjkyQzMxNiA1MTIgMzI4IDQ3NiAzNDggNDc2QzM3MSA0NzYgMzgzIDUzNyA0MDUgNTM3QzQyNSA1MzcgNDQ0IDQyMyA0OTMgMjc4QzUwMiAyNTEgNTIwIDI1MSA1MjkgMjgwTDYyNyA3MjhDNjM0IDc1OSA2NTQgNzU5IDY2NiA3MzBMNzM4IDUyMEM3NDQgNTAzIDc1NiA0OTggNzc0IDQ5OEg4NTQiLz48L3N2Zz4=",
       "license": "MIT",
       "homepage": "https://www.pulseticker.app/",
-      "docs": "Pulse for Metrix.Bar shows a watchlist of stocks, indices and crypto pairs with today's line for each, and a detail view with the day's chart, open, high, low and previous close.\n\nPress + in the panel to search by ticker or company name in English, Chinese, Japanese or Korean (AAPL, Tencent, 腾讯, 600519, BTC) and add to the watchlist. Search runs on your computer over Pulse's symbol catalog, downloaded from pulseticker.app at most once a day; what you type is not sent anywhere. Right-click a row to move it to the top, reorder it or remove it; the first one is shown in the menu bar. The watchlist is kept on your computer. The \"Starting watchlist\" setting takes Yahoo Finance tickers (AAPL, 0700.HK, 600519.SS, 7203.T, ^GSPC, GC=F) or Binance Spot pairs written BASE/QUOTE (BTC/USDT); editing it replaces the panel's list.\n\nQuotes refresh every minute and may be delayed by the exchange. Stocks come from Yahoo Finance, crypto from Binance's public Spot data. Pulse for Metrix.Bar is a free, lightweight edition. The full experience is Pulse for Mac: positions with today's and total P&L, US pre-market and after-hours charts, 5-minute to monthly candlesticks with volume, a rotating menu bar ticker, named watchlists, and a local MCP server for AI agents. Every feature is free to try for 30 days: https://www.pulseticker.app/",
+      "docs": "Pulse for Metrix.Bar shows a watchlist of stocks, indices and crypto pairs with today's line for each, and a detail view with the day's chart, open, high, low and previous close.\n\nPress + in the panel to search by ticker or company name in English, Chinese, Japanese or Korean (AAPL, Tencent, 腾讯, 600519, BTC) and add to the watchlist. Search runs on your computer over Pulse's symbol catalog, downloaded from pulseticker.app at most once a day; what you type is not sent anywhere. Right-click a row to move it to the top, reorder it or remove it; the first one is shown in the menu bar, with today's line beside it on macOS. The watchlist is kept on your computer. The \"Starting watchlist\" setting takes Yahoo Finance tickers (AAPL, 0700.HK, 600519.SS, 7203.T, ^GSPC, GC=F) or Binance Spot pairs written BASE/QUOTE (BTC/USDT); editing it replaces the panel's list.\n\nThe watchlist can also sit in a desktop widget (small, medium or large) and, with Metrix.Bar Plus, in the notch: the first ticker beside the camera, and the top of the watchlist when it expands.\n\nQuotes refresh every minute and may be delayed by the exchange; on battery power they refresh when you open the panel or press Refresh. Stocks come from Yahoo Finance, crypto from Binance's public Spot data. Pulse for Metrix.Bar is a free, lightweight edition. The full experience is Pulse for Mac: positions with today's and total P&L, US pre-market and after-hours charts, 5-minute to monthly candlesticks with volume, a rotating menu bar ticker, named watchlists, and a local MCP server for AI agents. Every feature is free to try for 14 days: https://www.pulseticker.app/",
+      "locales": [
+        {
+          "lang": "zh-Hans",
+          "title": "Pulse for Metrix.Bar",
+          "description": "Pulse for Mac 的轻量版：股票和加密货币自选，带分时走势，行情来自 Yahoo Finance 和 Binance。"
+        },
+        {
+          "lang": "zh-Hant",
+          "title": "Pulse for Metrix.Bar",
+          "description": "Pulse for Mac 的輕量版：股票與加密貨幣自選，附分時走勢，行情來自 Yahoo Finance 與 Binance。"
+        }
+      ],
+      "docs_locales": [
+        {
+          "lang": "zh-Hans",
+          "text": "Pulse for Metrix.Bar 显示股票、指数和加密货币交易对的自选列表，每个标的带当天走势；点开可以看当天的分时图、开盘、最高、最低和昨收。\n\n在面板里按 + 用代码或公司名搜索（支持中英日韩，例如 AAPL、腾讯、600519、BTC）并加入自选。搜索在你的电脑上基于 Pulse 的代码表进行，代码表每天最多从 pulseticker.app 下载一次，你输入的内容不会发送到任何地方。右键某一行可以置顶、调整顺序或移除；第一个标的显示在菜单栏，macOS 上旁边还会显示当天走势。自选列表保存在你的电脑上。「初始自选」设置填写 Yahoo Finance 代码（AAPL、0700.HK、600519.SS、7203.T、^GSPC、GC=F）或写成 BASE/QUOTE 的 Binance 现货交易对（BTC/USDT），修改它会替换面板里的列表。\n\n自选还可以放进桌面小组件（小、中、大），开通 Metrix.Bar Plus 后也能放进刘海：摄像头两侧显示第一个标的，展开后显示自选前几行。\n\n行情每分钟刷新，交易所可能有延迟；使用电池时，打开面板或点刷新才会更新。股票数据来自 Yahoo Finance，加密货币来自 Binance 公开现货数据。Pulse for Metrix.Bar 是免费的轻量版，完整体验请用 Pulse for Mac：持仓的当日与累计盈亏、美股盘前盘后分时、5 分钟到月线的 K 线和成交量、菜单栏轮播行情、多个自选分组，以及给 AI 助手用的本地 MCP 服务。所有功能可免费试用 14 天：https://www.pulseticker.app/"
+        },
+        {
+          "lang": "zh-Hant",
+          "text": "Pulse for Metrix.Bar 顯示股票、指數與加密貨幣交易對的自選清單，每個標的附當天走勢；點開可查看當天的分時圖、開盤、最高、最低與昨收。\n\n在面板中按 + 以代碼或公司名稱搜尋（支援中英日韓，例如 AAPL、騰訊、600519、BTC）並加入自選。搜尋在你的電腦上依據 Pulse 的代碼表進行，代碼表每天最多從 pulseticker.app 下載一次，你輸入的內容不會傳送到任何地方。右鍵某一列可以置頂、調整順序或移除；第一個標的顯示在選單列，macOS 上旁邊還會顯示當天走勢。自選清單保存在你的電腦上。「初始自選」設定填寫 Yahoo Finance 代碼（AAPL、0700.HK、600519.SS、7203.T、^GSPC、GC=F）或寫成 BASE/QUOTE 的 Binance 現貨交易對（BTC/USDT），修改它會取代面板中的清單。\n\n自選也可以放進桌面小工具（小、中、大），開通 Metrix.Bar Plus 後也能放進瀏海：鏡頭兩側顯示第一個標的，展開後顯示自選前幾列。\n\n行情每分鐘更新，交易所可能有延遲；使用電池時，開啟面板或按重新整理才會更新。股票資料來自 Yahoo Finance，加密貨幣來自 Binance 公開現貨資料。Pulse for Metrix.Bar 是免費的輕量版，完整體驗請使用 Pulse for Mac：持倉的當日與累計損益、美股盤前盤後分時、5 分鐘到月線的 K 線與成交量、選單列輪播行情、多個自選分組，以及給 AI 助理使用的本機 MCP 服務。所有功能可免費試用 14 天：https://www.pulseticker.app/"
+        }
+      ],
       "file": "pulse.bar",
-      "sha256": "f94afe95fc3906e10d303469f15d7f38904eff9af9b3ce8b0762f7d2ad0634f1"
+      "sha256": "0eec2e39fb20d9c466aca1fda34b767ef3d93505f7f16ffcb33d3d665d2269a7"
     }
   ]
 }

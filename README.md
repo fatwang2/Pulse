@@ -50,13 +50,13 @@ Claude Desktop, Cursor, Codex, VS Code and other MCP clients quotes, symbol
 search, watchlists and positions over `127.0.0.1`. See the
 [Pulse MCP guide](mcp/README.md) for its 15 tools and client configs.
 
-![Pulse for Mac: a watchlist with live quotes and sparklines, opened from the menu bar](assets/readme/pulse-mac-01-en.png)
+![Pulse for Mac: the stock app in a window, with the same watchlist in the menu bar](assets/readme/pulse-mac-01-en.png)
 
 <p>
-  <img src="assets/readme/pulse-mac-02-en.png" width="49%" alt="Symbol detail with a daily chart, buy and sell markers, and the position">
-  <img src="assets/readme/pulse-mac-05-en.png" width="49%" alt="Holdings with day and total P&amp;L summed by currency">
-  <img src="assets/readme/pulse-mac-03-en.png" width="49%" alt="Trade log with realized P&amp;L for each sell">
-  <img src="assets/readme/pulse-mac-04-en.png" width="49%" alt="Local MCP server settings for AI agents">
+  <img src="assets/readme/pulse-mac-02-en.png" width="49%" alt="P&amp;L calendar with daily P&amp;L, win rate and trade stats">
+  <img src="assets/readme/pulse-mac-03-en.png" width="49%" alt="P&amp;L analysis with cumulative, realized and open P&amp;L for each holding">
+  <img src="assets/readme/pulse-mac-04-en.png" width="49%" alt="Watchlist with quotes and sparklines in the menu bar panel">
+  <img src="assets/readme/pulse-mac-06-en.png" width="49%" alt="Local MCP server settings for AI agents">
 </p>
 
 The current Mac application and website are developed in a private repository.

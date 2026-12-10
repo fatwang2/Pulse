@@ -17,7 +17,7 @@ import { loadFavorites } from "../lib/favorites";
 import { formatChange, formatNumber } from "../lib/format";
 import { Line, fetchLines } from "../lib/quotes";
 import { readerLanguage } from "../lib/search";
-import { INDICES, Instrument, instrumentCurrency, quotePageUrl } from "../lib/symbols";
+import { INDICES, Instrument, forexPair, instrumentCurrency, quotePageUrl } from "../lib/symbols";
 
 /** A card shows at most twelve charts. */
 const WIDGET_LIMIT = 12;
@@ -47,9 +47,13 @@ async function loadCard(): Promise<{ instruments: Instrument[]; pinned: boolean;
   return { instruments, pinned: favorites.length > 0, lines };
 }
 
-/** Tickers for most stocks; names where the ticker is a number or a caret code. */
+/** Tickers for most stocks; names where the ticker is a number or a wire code; pairs as USD/CNY. */
 function chartTitle(instrument: Instrument): string {
-  return instrument.kind === "index" || /^\d/.test(instrument.symbol) ? instrument.name : instrument.symbol;
+  const pair = instrument.kind === "fx" ? forexPair(instrument.symbol) : null;
+  if (pair) return `${pair.base}/${pair.quote}`;
+  return instrument.kind === "index" || instrument.kind === "metal" || /^\d/.test(instrument.symbol)
+    ? instrument.name
+    : instrument.symbol;
 }
 
 async function openSearch() {

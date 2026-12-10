@@ -11,7 +11,7 @@ export const FAVORITES_LIMIT = 50;
 /** A favorite keeps the instrument as it was pinned, so the menu bar can name it without the catalog. */
 export type Favorite = Instrument;
 
-const KINDS = new Set<Kind>(["equity", "etf", "index", "crypto"]);
+const KINDS = new Set<Kind>(["equity", "etf", "index", "metal", "fx", "crypto"]);
 const MARKETS = new Set(Object.keys(MARKET_LABELS));
 
 function validFavorite(value: unknown): value is Favorite {

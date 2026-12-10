@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SymbolIndex, displayName, fold, readerLanguage, type CatalogDocument } from "../../raycast/src/lib/search";
+import {
+  SymbolIndex,
+  displayName,
+  fold,
+  readerLanguage,
+  typedInstrument,
+  type CatalogDocument,
+} from "../../raycast/src/lib/search";
 import { normalizeTypedSymbol, yahooSymbol } from "../../raycast/src/lib/symbols";
 
 const catalog: CatalogDocument = {
@@ -28,6 +35,8 @@ const catalog: CatalogDocument = {
     { m: "kr", c: "005930", n: { ko: "삼성전자", en: "Samsung Electronics" }, p: 0.83, x: "KOSPI" },
     { m: "tw", c: "2330", n: { "zh-Hant": "台積電", en: "TSMC" }, p: 0.88, x: "TWSE" },
     { m: "tw", c: "5488", n: { "zh-Hant": "松普", en: "SP" }, p: 0.08, x: "TPEx" },
+    { m: "uk", c: "VOD", n: { en: "Vodafone Group" }, p: 0.6, x: "LSE" },
+    { m: "de", c: "SAP", n: { en: "SAP SE" }, p: 0.7, x: "XETRA" },
     { m: "xx", c: "NEW", n: { en: "A market this version does not know" }, p: 1 },
   ],
   crypto: [
@@ -133,4 +142,56 @@ test("names follow the reader's language, with fallbacks", () => {
   assert.equal(displayName({ "zh-Hant": "台積電", en: "TSMC" }, "ja", "tw"), "TSMC");
   assert.equal(displayName({ ko: "알테오젠" }, "en", "kq"), "알테오젠");
   assert.equal(index.lookup("0700.HK", "ja")?.name, "テンセント");
+});
+
+test("European listings and indices", () => {
+  assert.equal(yahooSymbol("uk", "VOD"), "VOD.L");
+  assert.equal(yahooSymbol("ch", "NESN"), "NESN.SW");
+  assert.equal(top("vodafone")[0], "VOD.L");
+  assert.equal(top("SAP.DE")[0], "SAP.DE");
+  assert.equal(top("DAX")[0], "^GDAXI");
+  assert.equal(top("富时", "zh-Hans")[0], "^FTSE");
+  assert.deepEqual(
+    index
+      .search("v", { language: "en", markets: ["uk", "de", "fr", "nl", "ch"], limit: 5 })
+      .map((hit) => hit.instrument.symbol),
+    ["VOD.L"],
+  );
+  assert.equal(typedInstrument("BP.L", index)?.market, "uk");
+});
+
+test("metals are COMEX and NYMEX futures, found by name, alias or code", () => {
+  assert.equal(top("黄金", "zh-Hans")[0], "GC=F");
+  assert.equal(top("gold")[0], "GC=F");
+  assert.equal(top("GC")[0], "GC=F");
+  assert.equal(top("白银", "zh-Hans")[0], "SI=F");
+  assert.deepEqual(top("贵金属", "zh-Hans").slice(0, 4), ["GC=F", "SI=F", "PL=F", "PA=F"]);
+  assert.equal(index.lookup("GC=F", "zh-Hans")?.name, "纽约金");
+  // One Latin letter is the start of too many tickers to mean gold.
+  assert.ok(!top("g").includes("GC=F"));
+  // There is no spot gold, so its spot code finds nothing rather than the future.
+  assert.ok(!top("XAU").includes("GC=F"));
+});
+
+test("currency pairs by code, by name and as typed", () => {
+  assert.equal(top("USDCNY")[0], "USDCNY=X");
+  assert.equal(top("美元人民币", "zh-Hans")[0], "USDCNY=X");
+  assert.equal(top("美元兑人民币", "zh-Hans")[0], "USDCNY=X");
+  assert.equal(top("EUR/USD")[0], "EURUSD=X");
+  assert.equal(index.lookup("USDCNY=X", "zh-Hans")?.name, "美元/人民币");
+  assert.ok(top("外汇", "zh-Hans").length >= 10);
+  assert.equal(top("fx")[0], "USDCNY=X");
+  // Two letters are a ticker's start, not a currency.
+  assert.ok(!top("us").some((symbol) => symbol.endsWith("=X")));
+  // A name never matches from the middle: "yuan" is not every yuan pair.
+  assert.ok(!top("yuan").some((symbol) => symbol.endsWith("=X")));
+  assert.deepEqual(typedInstrument("usdvnd", index), {
+    symbol: "USDVND=X",
+    market: "fx",
+    kind: "fx",
+    name: "USD/VND",
+    exchange: "Forex",
+  });
+  assert.equal(typedInstrument("BTC/USDT", index)?.kind, "crypto");
+  assert.equal(typedInstrument("GOOGLE", index)?.kind, "equity");
 });

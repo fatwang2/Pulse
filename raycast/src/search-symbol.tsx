@@ -51,6 +51,10 @@ function icon(instrument: Instrument): Image.ImageLike {
       return { source: Icon.LineChart, tintColor: Color.Blue };
     case "etf":
       return { source: Icon.Layers, tintColor: Color.Purple };
+    case "metal":
+      return { source: Icon.Crown, tintColor: Color.Yellow };
+    case "fx":
+      return { source: Icon.BankNote, tintColor: Color.Green };
     default:
       return { source: Icon.Building, tintColor: Color.SecondaryText };
   }
@@ -59,6 +63,7 @@ function icon(instrument: Instrument): Image.ImageLike {
 function marketTag(instrument: Instrument): string {
   if (instrument.kind === "crypto") return "Binance";
   if (instrument.kind === "index") return "Index";
+  if (instrument.kind === "fx") return "Forex";
   return instrument.exchange ?? MARKET_LABELS[instrument.market];
 }
 

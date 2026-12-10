@@ -1,14 +1,18 @@
 # Pulse for Raycast
 
-Look up any stock, ETF, index or crypto pair from Raycast, by ticker or by its
+Look up any stock, ETF, index, metal, currency pair or crypto pair from Raycast, by ticker or by its
 name in English, 简体中文, 繁體中文, 日本語 or 한국어, and see its price, change
 and today's chart.
 
 ![Searching 腾讯 finds Tencent, with its price and today's chart against the previous close](media/search-by-name.png)
 
-- **Six stock markets**: United States, Hong Kong, China A-shares (Shanghai and
-  Shenzhen), Japan, Korea (KOSPI and KOSDAQ) and Taiwan (TWSE and TPEx), plus
-  the major indices and every Binance Spot pair.
+- **Eleven stock markets**: United States, Hong Kong, China A-shares (Shanghai
+  and Shenzhen), Japan, Korea (KOSPI and KOSDAQ), Taiwan (TWSE and TPEx), and
+  London, Xetra, Paris, Amsterdam and SIX Swiss, plus the major indices and
+  every Binance Spot pair.
+- **Metals and forex**: COMEX gold and silver and NYMEX platinum and palladium
+  futures (`黄金`, `gold`, `GC`), and currency pairs such as `USDCNY`,
+  `美元人民币` or `EUR/USD`. Spot gold and silver are not included.
 - **Search in your language**: `腾讯`, `騰訊`, `テンセント` and `0700` all find
   Tencent; `台积电` finds 台積電; `삼성` finds Samsung Electronics. Names are
   shown in the script you type, or in the language you pick in the preferences.
@@ -46,7 +50,7 @@ on Yahoo Finance directly; a pair like `ETH/BTC` is priced on Binance.
 - Symbol search runs on your Mac over Pulse's symbol list
   (`www.pulseticker.app/catalog/symbols-v1.json`, about 1 MB compressed),
   downloaded once and checked for updates at most once a day.
-- Stock and index prices come from Yahoo Finance
+- Stock, index, metal and forex prices come from Yahoo Finance
   (`query1.finance.yahoo.com`); crypto from Binance's public market data
   (`data-api.binance.vision`), which also lists the pairs that are trading.
 - Stock quotes follow each exchange's delay; crypto is real time. When the

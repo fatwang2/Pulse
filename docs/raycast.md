@@ -10,6 +10,13 @@
 - Search reuses Pulse's published catalog (`symbols-v1.json`, built by
   pulse-server) and the Mac app's ranking (exact, then prefix, then substring;
   popularity inside a tier). Never build a separate index or call a search API.
+- Coverage follows the Mac app where Yahoo can price it: the catalog's
+  eleven stock markets (London, Xetra, Paris, Amsterdam, SIX Swiss included),
+  Pulse's indices, COMEX/NYMEX metal futures and the Mac app's forex list,
+  with names and aliases copied from PulseCore. Spot gold/silver and the
+  Shanghai contracts have no Yahoo quote: leave them out, never answer them
+  with a future. London quotes in pence (`GBp`) are divided into pounds, so
+  London lines are priced from their chart, not spark (no currency there).
 - The only hosts are `www.pulseticker.app` (the catalog),
   `query1.finance.yahoo.com` and `data-api.binance.vision`. Quote logic is
   ported from `herdr/pulse/mods/pulse/quotes.js`; keep their behavior in step.

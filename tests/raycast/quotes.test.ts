@@ -122,3 +122,15 @@ test("klines become close prices at each bar's close time", () => {
   const series = decodeKlines([[0, "1", "1", "1", "100.5", "1", 1_000], [0, "1", "1", "1", "0", "1", 2_000], "junk"]);
   assert.deepEqual(series, [{ time: 1_000, price: 100.5 }]);
 });
+
+test("London prices in pence come out in pounds", () => {
+  const body = chart("VOD.L");
+  const meta = body.chart.result[0].meta as Record<string, unknown>;
+  meta.currency = "GBp";
+  const quote = decodeYahooChart("VOD.L", body, now);
+  assert.equal(quote.currency, "GBP");
+  assert.equal(quote.price, 2.02);
+  assert.equal(quote.previousClose, 2);
+  assert.equal(quote.series[0].price, 2);
+  assert.equal(quote.changePercent?.toFixed(2), "1.00");
+});

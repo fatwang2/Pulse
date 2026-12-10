@@ -1274,12 +1274,12 @@ function notchView() {
   return {
     compact: {
       leading: first
-        ? h("Text", {fontSize: 12, fontWeight: 600, textColor: "text", singleLine: true}, [...shortName(first)].slice(0, 5).join("").trim())
+        ? h("Text", {fontSize: 12, fontWeight: 600, textColor: "text", singleLine: true}, [...shortName(first)].slice(0, 4).join("").trim())
         : logo(16),
       trailing: first
-        // One decimal keeps the wing to five characters (-0.5%).
+        // A wing fits four characters: the color carries the direction (0.5%, 12%).
         ? h("Text", {fontSize: 12, fontWeight: 600, fontFeatures: "tnum", textColor: pct ? color : "text", singleLine: true},
-            pct === null ? "—" : `${pct > 0 ? "+" : pct < 0 ? "-" : ""}${Math.abs(pct).toFixed(1)}%`)
+            pct === null ? "—" : Math.abs(pct) < 9.95 ? `${Math.abs(pct).toFixed(1)}%` : `${Math.round(Math.abs(pct))}%`)
         : null,
     },
     minimal: first && pct

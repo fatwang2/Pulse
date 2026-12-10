@@ -61,3 +61,10 @@ GIT_CONFIG_COUNT=2 \
 ```
 
 The token is gh's existing sign-in and is used for this command only.
+
+Contributions merged by Raycast straight into `raycast/extensions` make
+`ray publish` stop at "checking for new contributions" (seen as
+`git checkout .` failing). Once they are synced into `raycast/` here, mark
+them pulled in the fork clone and publish again: `git checkout main`, rename
+any stale local `ext/pulse` branch, then
+`git tag "__raycast_latest_pull_ext/pulse__" main`.

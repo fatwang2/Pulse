@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "pulse.omarchy",
   "name": "Pulse",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "fatwang2",
   "license": "MIT",
   "description": "Glanceable market data in the Omarchy bar.",
@@ -22,7 +22,9 @@
       "quotes",
       "markets",
       "watchlist",
-      "ticker"
+      "ticker",
+      "crypto",
+      "forex"
     ],
     "allowMultiple": false,
     "defaultSection": "right",

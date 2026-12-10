@@ -60,6 +60,14 @@ Panel {
     return pricedRows.length > 0 ? pricedRows[0] : null
   }
   readonly property bool showsLabel: watchlist.barDisplay !== "icon" && pinnedRow !== null
+  // Gains take the fall color under the red-up price colors setting; the
+  // detail and the bar label follow the instrument they show.
+  function gainColor(market) {
+    return Model.redForGains(watchlist.priceColors, market) ? palette.fall : palette.rise
+  }
+  function lossColor(market) {
+    return Model.redForGains(watchlist.priceColors, market) ? palette.rise : palette.fall
+  }
   readonly property string barLabel: pinnedRow
     ? (pinnedRow.displayCode + "  " + Model.formatPrice(pinnedRow.quote.price)
        + "  " + Model.formatPercent(pinnedRow.changePercent))
@@ -78,6 +86,7 @@ Panel {
     root.editMode = false
     watchlistView.detailOpen = false
     root.searchOpen = true
+    symbolSearch.prepare()
     searchView.focusInput()
   }
 
@@ -233,8 +242,8 @@ Panel {
     // the number out — color is the fast read, never the only one.
     foreground: root.showsLabel && root.pinnedRow
       ? (root.pinnedRow.changePercent > 0
-          ? palette.rise
-          : (root.pinnedRow.changePercent < 0 ? palette.fall : root.foreground))
+          ? root.gainColor(root.pinnedRow.market)
+          : (root.pinnedRow.changePercent < 0 ? root.lossColor(root.pinnedRow.market) : root.foreground))
       : root.foreground
     iconComponent: root.showsLabel ? null : iconMark
     tooltipText: root.showsLabel ? "Pulse" : (root.pricedRows.length > 0 ? root.barLabel || "Pulse" : "Pulse")
@@ -465,6 +474,7 @@ Panel {
           textColor: root.foreground
           riseColor: palette.rise
           fallColor: palette.fall
+          priceColors: watchlist.priceColors
           mutedColor: root.muted
           panelFontFamily: root.fontFamily
         }
@@ -486,8 +496,8 @@ Panel {
           candleStore: candleStore
           nowMs: root.nowMs
           textColor: root.foreground
-          riseColor: palette.rise
-          fallColor: palette.fall
+          riseColor: root.gainColor(watchlistView.selectedRow ? watchlistView.selectedRow.market : "")
+          fallColor: root.lossColor(watchlistView.selectedRow ? watchlistView.selectedRow.market : "")
           mutedColor: root.muted
           panelFontFamily: root.fontFamily
           onDismissed: watchlistView.detailOpen = false

@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.2.0 — 2026-12-11
+
+More markets, search in your own language, and crypto — the reach of the
+Pulse Raycast extension, kept to what fits the bar.
+
+### Added
+- Search runs on-device over Pulse's symbol list: every listing is named in
+  English, Chinese, Japanese and Korean, so `茅台`, `台積電`, `トヨタ`,
+  `삼성전자`, `黄金` and `美元` find what they mean. The list is downloaded on
+  first use, indexed in slices so the bar keeps drawing, refreshed daily and
+  released after half an hour idle; Yahoo's index answers until it is ready.
+- Taiwan (`.TW`, `.TWO`) and Europe: London (`.L`), Xetra (`.DE`), Paris
+  (`.PA`), Amsterdam (`.AS`) and SIX (`.SW`), with TAIEX, TPEx, FTSE 100,
+  DAX, CAC 40, AEX and SMI in the index list.
+- Currency pairs (`USDCNY=X`, `EUR/USD` in search), the Mac app's thirty
+  pairs named in every language.
+- Crypto pairs (`BTC/USDT`) priced by Binance Spot: 24-hour change, range,
+  the row's line and daily, weekly and monthly candles.
+- Settings → Price colors: gains in green, in red, or in red for stocks with
+  crypto in green. Stored as `priceColors`.
+
+### Changed
+- A venue-suffixed code is never read as a metal contract: `AI.PA` is Air
+  Liquide, not palladium. A bare `PA` still is.
+- Settings → Data sources lists Binance and the symbol list as active.
+
 ## v0.1.1 — 2026-08-25
 
 The marketplace review's finding, the regression fixing it caused, and the

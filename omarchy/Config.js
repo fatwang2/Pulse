@@ -9,6 +9,9 @@
 var VERSION = 2
 var DEFAULT_LIST_NAME = "Watching"
 var BAR_MODES = ["icon", "pinned", "carousel"]
+// Which color marks a gain. Most of Asia shows gains in red; crypto exchanges
+// show them in green everywhere, hence the third choice.
+var PRICE_COLORS = ["green-up", "red-up", "red-up-stocks"]
 
 function trimmed(value) {
   return String(value === null || value === undefined ? "" : value).replace(/^\s+|\s+$/g, "")
@@ -53,6 +56,7 @@ function emptyConfig() {
     barDisplay: "icon",
     pinnedSymbol: "",
     carouselIntervalSeconds: 6,
+    priceColors: "green-up",
     recentSearches: [],
     passthrough: {}
   }
@@ -60,7 +64,7 @@ function emptyConfig() {
 
 var KNOWN_KEYS = ["version", "lists", "activeList", "symbols", "pollIntervalSeconds",
                   "prioritizeOpenMarkets", "barDisplay", "pinnedSymbol", "carouselIntervalSeconds",
-                  "recentSearches"]
+                  "priceColors", "recentSearches"]
 
 // A list name has to survive being a tab label and a lookup key. Empty names
 // and duplicates are the two that break one or the other.
@@ -118,6 +122,8 @@ function parse(raw) {
   config.barDisplay = BAR_MODES.indexOf(display) >= 0 ? display : "icon"
   config.pinnedSymbol = canonical(parsed.pinnedSymbol)
   config.carouselIntervalSeconds = clampInt(parsed.carouselIntervalSeconds, 6, 2, 120)
+  var colors = trimmed(parsed.priceColors)
+  config.priceColors = PRICE_COLORS.indexOf(colors) >= 0 ? colors : "green-up"
 
   var recents = []
   var rawRecents = (parsed.recentSearches && typeof parsed.recentSearches.length === "number")
@@ -153,6 +159,7 @@ function serialize(config) {
   payload.barDisplay = config.barDisplay
   payload.pinnedSymbol = config.pinnedSymbol
   payload.carouselIntervalSeconds = config.carouselIntervalSeconds
+  payload.priceColors = config.priceColors || "green-up"
   payload.recentSearches = (config.recentSearches || []).slice()
   return JSON.stringify(payload, null, 2) + "\n"
 }
@@ -360,6 +367,9 @@ function setValue(config, key, value) {
     case "carouselIntervalSeconds":
       next.carouselIntervalSeconds = clampInt(value, 6, 2, 120)
       break
+    case "priceColors":
+      next.priceColors = PRICE_COLORS.indexOf(trimmed(value)) >= 0 ? trimmed(value) : "green-up"
+      break
     case "prioritizeOpenMarkets":
       next.prioritizeOpenMarkets = value !== false && value !== "false"
       break
@@ -373,6 +383,7 @@ if (typeof module !== "undefined") module.exports = {
   VERSION: VERSION,
   DEFAULT_LIST_NAME: DEFAULT_LIST_NAME,
   BAR_MODES: BAR_MODES,
+  PRICE_COLORS: PRICE_COLORS,
   canonical: canonical,
   canonicalList: canonicalList,
   emptyConfig: emptyConfig,

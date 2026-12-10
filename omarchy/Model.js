@@ -204,6 +204,14 @@ function formatVolume(value) {
   return String(Math.round(value))
 }
 
+// Whether a gain in this market is drawn in the fall color, by the price
+// colors setting. The sign on every figure still says which way it moved.
+function redForGains(priceColors, market) {
+  if (priceColors === "red-up") return true
+  if (priceColors === "red-up-stocks") return market !== "crypto"
+  return false
+}
+
 var SESSION_LABELS = {
   preMarket: "PRE",
   regular: "",
@@ -235,5 +243,6 @@ if (typeof module !== "undefined") module.exports = {
   formatPercent: formatPercent,
   formatChange: formatChange,
   formatVolume: formatVolume,
-  sessionLabel: sessionLabel
+  sessionLabel: sessionLabel,
+  redForGains: redForGains
 }

@@ -12,6 +12,7 @@ Column {
   required property color textColor
   required property color riseColor
   required property color fallColor
+  property string priceColors: "green-up"
   required property color mutedColor
   required property string panelFontFamily
   property string status: "idle"
@@ -89,8 +90,10 @@ Column {
       canMoveUp: index > 0
       canMoveDown: index < root.rows.length - 1
       textColor: root.textColor
-      riseColor: root.riseColor
-      fallColor: root.fallColor
+      // The price colors setting can swap the pair per market: red for gains
+      // on stocks, green on crypto.
+      riseColor: Model.redForGains(root.priceColors, modelData.market) ? root.fallColor : root.riseColor
+      fallColor: Model.redForGains(root.priceColors, modelData.market) ? root.riseColor : root.fallColor
       mutedColor: root.mutedColor
       panelFontFamily: root.panelFontFamily
       onActivated: {

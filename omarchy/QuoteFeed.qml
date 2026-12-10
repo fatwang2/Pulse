@@ -3,6 +3,7 @@ import Quickshell
 import "SymbolID.js" as SymbolID
 import "Market.js" as Market
 import "YahooAdapter.js" as Yahoo
+import "Sources.js" as Sources
 
 // The quote engine.
 //
@@ -43,7 +44,7 @@ QtObject {
   // Whether this row is worth a request now. A symbol that has never been
   // fetched in this session always is.
   function _shouldFetch(parsed, nowMs) {
-    if (!Yahoo.supports(parsed)) return false
+    if (!Sources.supports(parsed)) return false
     if (!root._seeded[_key(parsed)]) return true
     return Market.isOpen(parsed.market, nowMs)
   }
@@ -55,7 +56,7 @@ QtObject {
       var parsed = SymbolID.parse(root.symbols[i])
       if (!parsed) continue
       if (!force && !root._shouldFetch(parsed, nowMs)) continue
-      if (!Yahoo.supports(parsed)) continue
+      if (!Sources.supports(parsed)) continue
       queue.push(parsed)
     }
     root._queue = queue
@@ -82,7 +83,7 @@ QtObject {
   }
 
   function _request(parsed) {
-    var spec = Yahoo.requestFor(parsed)
+    var spec = Sources.requestFor(parsed)
     if (!spec) { root._finish(); return }
 
     root.inFlight = root.inFlight + 1
@@ -107,7 +108,7 @@ QtObject {
       } else {
         var quote = null
         try {
-          quote = Yahoo.parseQuote(parsed, JSON.parse(xhr.responseText), spec.extended)
+          quote = Sources.parseQuote(parsed, JSON.parse(xhr.responseText), spec, Date.now())
         } catch (e) {
           quote = null
         }

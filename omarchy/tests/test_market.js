@@ -54,3 +54,13 @@ test("a DST market defers to the runtime rather than an assumed offset", () => {
   // US and metal carry no fixed offset; they are polled rather than guessed at.
   assert.equal(Market.isOpen("us", Date.UTC(2026, 7, 22, 3, 0)), true)
 })
+
+test("Taiwan trades 09:00-13:30 Taipei; currencies trade through the week", () => {
+  // 2026-12-10 is a Thursday. 02:00 UTC is 10:00 Taipei; 06:00 UTC is 14:00.
+  assert.equal(Market.isOpen("tw", Date.UTC(2026, 11, 10, 2, 0)), true)
+  assert.equal(Market.isOpen("tw", Date.UTC(2026, 11, 10, 6, 0)), false)
+  assert.equal(Market.isOpen("fx", Date.UTC(2026, 11, 10, 23, 0)), true)
+  assert.equal(Market.isOpen("fx", Date.UTC(2026, 11, 12, 12, 0)), false)
+  assert.equal(Market.displayLabel("two"), "TW")
+  assert.equal(Market.displayLabel("fx"), "FX")
+})

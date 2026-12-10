@@ -68,6 +68,33 @@ Column {
 
   PanelSeparator { foreground: root.textColor }
 
+  // --- Price colors -----------------------------------------------------------
+
+  PanelSectionHeader {
+    text: "PRICE COLORS"
+    foreground: root.textColor
+    fontFamily: root.panelFontFamily
+  }
+
+  Dropdown {
+    width: parent.width
+    label: "Gains show in"
+    foreground: root.textColor
+    fontFamily: root.panelFontFamily
+    // Most of Asia shows gains in red; crypto exchanges show them in green
+    // everywhere. The colors come from the theme either way, and every figure
+    // keeps its sign.
+    options: [
+      { value: "green-up", label: "Green" },
+      { value: "red-up", label: "Red" },
+      { value: "red-up-stocks", label: "Red, crypto in green" }
+    ]
+    value: root.watchlist.priceColors
+    onChanged: function (mode) { root.watchlist.setValue("priceColors", mode) }
+  }
+
+  PanelSeparator { foreground: root.textColor }
+
   // --- Refresh --------------------------------------------------------------
 
   PanelSectionHeader {
@@ -116,9 +143,9 @@ Column {
 
   // --- Sources --------------------------------------------------------------
   //
-  // The frame the macOS app's multi-provider layer will fill in. One source is
-  // wired today; the rest are named so the shape of the panel does not change
-  // when they arrive — only the rows light up.
+  // The frame the macOS app's multi-provider layer will fill in. Yahoo and
+  // Binance are wired today; the rest are named so the shape of the panel does
+  // not change when they arrive — only the rows light up.
 
   PanelSectionHeader {
     text: "DATA SOURCES"
@@ -180,12 +207,18 @@ Column {
 
     SourceRow {
       name: "Yahoo Finance"
-      detail: "US real time · HK/CN ~15 min · JP/KR ~20 min · metals"
+      detail: "US real time · HK/CN ~15 min · JP/KR/TW ~20 min · Europe 15–30 min · FX · metals"
       wired: true
     }
     SourceRow {
       name: "Binance"
-      detail: "Crypto pairs, live over WebSocket"
+      detail: "Crypto pairs, 24-hour change"
+      wired: true
+    }
+    SourceRow {
+      name: "Pulse symbol list"
+      detail: "Search by name in English, 中文, 日本語 and 한국어"
+      wired: true
     }
     SourceRow {
       name: "Longbridge"

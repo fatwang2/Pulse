@@ -42,7 +42,7 @@ Column {
   TextField {
     id: queryField
     width: parent.width
-    placeholderText: "Search name or code — nvidia, 600519.SH, 7203.T"
+    placeholderText: "Search name or code — nvidia, 茅台, 7203.T, USDCNY, BTC"
     onTextChanged: root.search.query = text
     Keys.onEscapePressed: {
       root.clear()
@@ -125,7 +125,7 @@ Column {
   Text {
     width: parent.width
     visible: root.queryEmpty && root.watchlist.recentSearches.length === 0
-    text: "Search across US, HK, China A, Japan and Korea by name, or by any code."
+    text: "Stocks, ETFs and indices in the US, Hong Kong, China A, Japan, Korea, Taiwan and Europe, plus NY metal futures, currency pairs and Binance crypto. Search by name in any language, or by code."
     color: root.mutedColor
     font.family: root.panelFontFamily
     font.pixelSize: Style.font.caption

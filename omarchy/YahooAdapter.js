@@ -16,11 +16,16 @@ var BASE = "https://query1.finance.yahoo.com/v8/finance/chart/"
 // Per-market delay in seconds, as published or measured. Zero means the tape.
 // Seoul measures ~21 minutes behind and Tokyo is licensed the same way; both
 // round to the 20 minutes Yahoo states.
+// Taiwan, Europe and currencies follow Yahoo's own coverage table
+// (help.yahoo.com/kb/SLN2310): TWSE and TPEx 20 minutes, London 20, Xetra,
+// Paris and Amsterdam 15, SIX 30, currency rates real time.
 var DELAY = {
-  us: 0, hk: 900, sh: 900, sz: 900, jp: 1200, kr: 1200, kq: 1200, metal: 600
+  us: 0, hk: 900, sh: 900, sz: 900, jp: 1200, kr: 1200, kq: 1200, metal: 600,
+  tw: 1200, two: 1200, uk: 1200, de: 900, fr: 900, nl: 900, ch: 1800, fx: 0
 }
 
-var MARKETS = ["us", "hk", "sh", "sz", "jp", "kr", "kq", "metal"]
+var MARKETS = ["us", "hk", "sh", "sz", "jp", "kr", "kq", "tw", "two",
+               "uk", "de", "fr", "nl", "ch", "fx", "metal"]
 
 // Yahoo rate-limits hard per IP. One symbol per request, a second apart, and a
 // 60-second cadence — liveliness is not this source's job.
@@ -39,10 +44,13 @@ var INDEX_WIRE = {
   nasdaq100: "^NDX", vix: "^VIX", russell1000: "^RUI", russell2000: "^RUT",
   hangSeng: "^HSI", hangSengTech: "^HSTECH",
   shanghaiComposite: "000001.SS", shenzhenComponent: "399001.SZ", chiNext: "399006.SZ",
-  nikkei225: "^N225", kospi: "^KS11"
+  nikkei225: "^N225", kospi: "^KS11",
+  taiex: "^TWII", tpex: "^TWOII",
+  ftse100: "^FTSE", dax: "^GDAXI", cac40: "^FCHI", aex: "^AEX", smi: "^SSMI"
 }
 
-var SUFFIX = { hk: ".HK", sh: ".SS", sz: ".SZ", jp: ".T", kr: ".KS", kq: ".KQ" }
+var SUFFIX = { hk: ".HK", sh: ".SS", sz: ".SZ", jp: ".T", kr: ".KS", kq: ".KQ",
+               tw: ".TW", two: ".TWO", uk: ".L", de: ".DE", fr: ".PA", nl: ".AS", ch: ".SW" }
 
 function padded(code, width) {
   var value = String(code)
@@ -55,6 +63,7 @@ function padded(code, width) {
 function wireSymbol(symbol) {
   if (!symbol) return null
   if (SymbolID.isCrypto(symbol)) return null
+  if (SymbolID.isForex(symbol)) return SymbolID.code(symbol) + "=X"
   if (SymbolID.isMetal(symbol)) {
     // `=F` is Yahoo's continuous front-month futures notation. Spot has no
     // working symbol at all, so it is refused rather than approximated.
@@ -98,8 +107,14 @@ function symbolFromWire(raw) {
   var metal = SymbolID.metalIDFor(upper)
   if (metal) return SymbolID.create(SymbolID.METALS[metal].market, SymbolID.METALS[metal].code)
 
+  // `USDCNY=X` is Yahoo's currency-pair notation.
+  if (/=X$/.test(upper)) return SymbolID.create("fx", upper)
+
+  // `.TWO` before `.TW`, or 6488.TWO would be read as a Taipei code `6488.TW` + "O".
   var suffixes = [[".HK", "hk", 3], [".SS", "sh", 3], [".SZ", "sz", 3],
-                  [".T", "jp", 2], [".KS", "kr", 3], [".KQ", "kq", 3]]
+                  [".T", "jp", 2], [".KS", "kr", 3], [".KQ", "kq", 3],
+                  [".TWO", "two", 4], [".TW", "tw", 3], [".L", "uk", 2],
+                  [".DE", "de", 3], [".PA", "fr", 3], [".AS", "nl", 3], [".SW", "ch", 3]]
   for (var i = 0; i < suffixes.length; i++) {
     var suffix = suffixes[i]
     if (upper.length > suffix[2] && upper.slice(-suffix[2]) === suffix[0]) {
@@ -267,6 +282,13 @@ function regularSessionOpen(result) {
   return null
 }
 
+function delayFor(market, meta) {
+  if (DELAY[market] !== undefined) return DELAY[market]
+  var stated = meta && meta.exchangeDataDelayedBy
+  // Yahoo states the delay in minutes.
+  return (typeof stated === "number" && isFinite(stated) && stated >= 0) ? stated * 60 : null
+}
+
 // Parses one chart response into a quote. Returns null when the payload
 // carries no price, which is Yahoo's way of saying the symbol does not exist.
 function parseQuote(symbol, payload, extended) {
@@ -288,7 +310,7 @@ function parseQuote(symbol, payload, extended) {
     turnover: null,
     sourceID: ID,
     sourceName: NAME,
-    sourceDelaySeconds: DELAY[symbol.market] === undefined ? null : DELAY[symbol.market],
+    sourceDelaySeconds: delayFor(symbol.market, meta),
     regularSession: null,
     series: intradaySeries(result, extended)
   }
@@ -395,7 +417,8 @@ function searchRequest(query) {
 // `MGC=F`) is dropped by the wire mapping anyway, but naming the types keeps
 // currencies, options and Yahoo's own screeners out before that.
 var SEARCHABLE_TYPES = {
-  EQUITY: "equity", ETF: "etf", INDEX: "index", MUTUALFUND: "fund", FUTURE: "commodity"
+  EQUITY: "equity", ETF: "etf", INDEX: "index", MUTUALFUND: "fund", FUTURE: "commodity",
+  CURRENCY: "currency"
 }
 
 // A query that is already a symbol needs no index. Yahoo cannot find
@@ -414,7 +437,7 @@ function directMatch(query) {
   // parses as a ten-character US code perfectly well — so it is left to the
   // index, which answers it correctly. A direct match is for queries that name
   // their venue: a suffix, a crypto pair, or an index the index cannot find.
-  var namesItsVenue = text.indexOf(".") >= 0 || text.indexOf("/") >= 0
+  var namesItsVenue = text.indexOf(".") >= 0 || text.indexOf("/") >= 0 || text.indexOf("=") >= 0
   if (!namesItsVenue && symbol.kind === SymbolID.KIND_SECURITY && symbol.market === "us") return null
   // It still has to be an instrument this provider can price; otherwise the
   // row would join the watchlist and never quote.
@@ -483,6 +506,7 @@ if (typeof module !== "undefined") module.exports = {
   NAME: NAME,
   DESCRIPTOR: DESCRIPTOR,
   DELAY: DELAY,
+  delayFor: delayFor,
   wireSymbol: wireSymbol,
   symbolFromWire: symbolFromWire,
   looksLikeCryptoPair: looksLikeCryptoPair,

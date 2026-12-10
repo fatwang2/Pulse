@@ -19,6 +19,9 @@ var BLOCKS = {
   us: "us",
   jp: "jp",
   kr: "korea", kq: "korea",
+  tw: "taiwan", two: "taiwan",
+  uk: "europe", de: "europe", fr: "europe", nl: "europe", ch: "europe",
+  fx: "fx",
   metal: "metal", metalCN: "metal",
   crypto: "crypto"
 }
@@ -28,9 +31,12 @@ var BLOCKS = {
 // Tokyo and Seoul open at 08:00 Beijing, ahead of both Chinese markets, but
 // they sit behind them here: opening first does not make them the block a
 // Pulse user is watching.
+// Taiwan joins the Asian blocks; Europe, open through the Beijing afternoon
+// and evening, sits between Asia and the US by day and right behind the US by
+// night. Currencies, like metals, never close and so never lead.
 var BLOCK_ORDER = {
-  asiaDay: ["hk", "chinaA", "jp", "korea", "us", "metal", "crypto"],
-  usEvening: ["us", "hk", "chinaA", "jp", "korea", "metal", "crypto"]
+  asiaDay: ["hk", "chinaA", "jp", "korea", "taiwan", "europe", "us", "fx", "metal", "crypto"],
+  usEvening: ["us", "europe", "hk", "chinaA", "jp", "korea", "taiwan", "fx", "metal", "crypto"]
 }
 
 // 08:00..<17:00 Asia/Shanghai is the Asian trading day; everything else leads

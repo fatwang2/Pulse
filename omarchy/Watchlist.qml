@@ -33,6 +33,7 @@ QtObject {
   readonly property string barDisplay: config.barDisplay
   readonly property string pinnedSymbol: config.pinnedSymbol
   readonly property int carouselIntervalSeconds: config.carouselIntervalSeconds
+  readonly property string priceColors: config.priceColors || "green-up"
 
   function canonical(raw) { return Config.canonical(raw) }
   function contains(raw) { return Config.contains(root.config, raw) }

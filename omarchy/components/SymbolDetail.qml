@@ -22,6 +22,9 @@ Column {
   signal dismissed()
 
   readonly property var quote: row ? row.quote : null
+  // Crypto never closes: its change, range and reference are the last 24
+  // hours, and the labels say so.
+  readonly property bool rolling: !!row && row.market === "crypto"
   readonly property bool hasQuote: !!quote
   readonly property real changePercent: row ? Number(row.changePercent || 0) : 0
   readonly property color movementColor: !hasQuote
@@ -199,8 +202,8 @@ Column {
     width: parent.width
 
     Field { width: parent.width; label: "Open"; value: root.fieldText(root.hasQuote ? root.quote.open : null) }
-    Field { width: parent.width; label: "High"; value: root.fieldText(root.hasQuote ? root.quote.high : null) }
-    Field { width: parent.width; label: "Low"; value: root.fieldText(root.hasQuote ? root.quote.low : null) }
+    Field { width: parent.width; label: root.rolling ? "24h high" : "High"; value: root.fieldText(root.hasQuote ? root.quote.high : null) }
+    Field { width: parent.width; label: root.rolling ? "24h low" : "Low"; value: root.fieldText(root.hasQuote ? root.quote.low : null) }
     Field {
       width: parent.width
       label: "Amplitude"
@@ -210,7 +213,7 @@ Column {
     }
     Field {
       width: parent.width
-      label: "Prev close"
+      label: root.rolling ? "24h ago" : "Prev close"
       value: root.fieldText(root.hasQuote ? root.quote.previousClose : null)
     }
     Field {

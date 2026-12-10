@@ -18,7 +18,9 @@ what you are working on. It is a market watcher, not a trading terminal.
 
 There is no account, no API key and no daemon. Quotes come from public
 endpoints, and Pulse says which source and what delay is behind every
-number.
+number. The plugin talks to three hosts: Yahoo Finance for stocks, indices,
+currencies and metals, Binance's public market-data host for crypto, and
+www.pulseticker.app for the symbol list search reads (see [Data](#data)).
 
 ## Install
 
@@ -74,7 +76,8 @@ changes from either side land without restarting the shell.
   "pollIntervalSeconds": 60,
   "barDisplay": "icon",
   "pinnedSymbol": "NVDA",
-  "carouselIntervalSeconds": 6
+  "carouselIntervalSeconds": 6,
+  "priceColors": "green-up"
 }
 ```
 
@@ -93,6 +96,7 @@ cannot, which is why the panel edits the file.
 | `barDisplay` | `icon` (discreet), `pinned` (one quote in the bar), `carousel` (rotates) |
 | `pinnedSymbol` | Which symbol `pinned` shows; read across every list |
 | `carouselIntervalSeconds` | How long each symbol holds the bar in `carousel` |
+| `priceColors` | `green-up` (default), `red-up`, or `red-up-stocks` (red gains, crypto green) |
 
 ### Writing symbols
 
@@ -106,8 +110,12 @@ suffix, and no suffix for the US.
 | Shanghai / Shenzhen | `.SH` / `.SZ` | `600519.SH`, `300750.SZ` |
 | Tokyo | `.T` | `7203.T` |
 | Korea | `.KS` (KOSPI) / `.KQ` (KOSDAQ) | `005930.KS`, `035720.KQ` |
-| Indices | semantic code or a vendor spelling | `^GSPC`, `SPX`, `INX`, `^HSI`, `N225` |
-| Metals | contract code | `GC`, `SI`, `PL`, `PA` |
+| Taiwan | `.TW` (TWSE) / `.TWO` (TPEx) | `2330.TW`, `6488.TWO` |
+| London, Xetra, Paris, Amsterdam, SIX | `.L` / `.DE` / `.PA` / `.AS` / `.SW` | `VOD.L`, `SAP.DE`, `MC.PA`, `ASML.AS`, `NESN.SW` |
+| Indices | semantic code or a vendor spelling | `^GSPC`, `SPX`, `INX`, `^HSI`, `N225`, `^FTSE`, `^TWII` |
+| Metals | COMEX / NYMEX contract code | `GC`, `SI`, `PL`, `PA` |
+| Currencies | Yahoo's pair spelling | `USDCNY=X`, `EURUSD=X` |
+| Crypto | Binance Spot pair | `BTC/USDT`, `ETH/BTC` |
 
 The Korean board is part of the address and cannot be derived from the code —
 `035720` is KOSPI even though its neighbours are not — so `.KS` and `.KQ` name
@@ -130,8 +138,14 @@ quote, so a typo shows up as a missing row, not a permanently blank one.
   name shows in full after pointing at it for a moment.
 - Each priced row carries the current session's intraday line. It comes from
   the same Yahoo chart response as the quote, so it adds no request or delay.
-- Both Chinese boards share one `CN` badge and both Korean boards share `KR`;
-  which board a symbol sits on is already in its suffix.
+- Both Chinese boards share one `CN` badge, both Korean boards share `KR` and
+  both Taiwan boards share `TW`; which board a symbol sits on is already in
+  its suffix. Taiwan joins the Asian blocks of the schedule, Europe sits
+  between Asia and the US, and currencies sit with metals and crypto.
+- Gains are green and losses red, in the theme's own green and red.
+  **Settings → Price colors** turns gains red, for everything or for stocks
+  only (crypto stays green, as crypto exchanges show it). Every figure keeps
+  its sign either way.
 - `LIVE` / `LOADING` / `OFFLINE` sits where a refresh button would be. The
   panel either has current prices or says why it does not.
 - `STALE` means a price has stopped arriving **while its market is open**, past
@@ -164,30 +178,50 @@ records the query and keeps the page open so several can land in one visit.
 A new symbol joins at the top: first in the list, which under the schedule
 view means the top of its own market block — beneath that block's pins.
 
-Search matches names and tickers through Yahoo's index. A code that names its
-venue — `600519.SH`, `7203.T`, `00700.HK`, `^GSPC` — is resolved locally and
-offered whether or not the index knows it, which matters twice: Yahoo spells
-Shanghai `.SS` rather than `.SH`, and it answers HTTP 400 to Chinese, Japanese
-and Korean queries outright. `茅台` finds nothing there, but `600519.SH` works.
+Search runs on your machine, over Pulse's own symbol list: every stock and
+ETF in the US, Hong Kong, China A, Japan, Korea, Taiwan, London, Xetra,
+Paris, Amsterdam and SIX, plus Pulse's indices, the COMEX/NYMEX metal
+futures, thirty currency pairs and the crypto coins Binance lists. Each
+listing is named in English, Chinese, Japanese and Korean, so `nvidia`,
+`茅台`, `台積電`, `トヨタ`, `삼성전자`, `黄金` and `美元` all find what they
+mean. A Latin query shows English names; a Chinese, Japanese or Korean
+query shows names in that script.
 
-A bare US ticker is left to the index on purpose: `nvidia` is a valid
-ten-character US code as far as the symbol layer is concerned, and offering it
-would put a row on the list that can never quote.
+The list (about 5 MB) is downloaded from www.pulseticker.app the first time
+you open search, built into an index over a few seconds while the panel
+keeps drawing, refreshed once a day, and dropped from memory after half an
+hour without a search. Until it is ready, or if the download fails, Yahoo's
+search index answers instead, which knows English names and tickers only.
 
-Venues Pulse does not model are dropped rather than guessed at, so a Frankfurt
-or London listing never joins the watchlist under a US badge.
+A code that names its venue — `600519.SH`, `7203.T`, `00700.HK`, `^GSPC`,
+`USDCNY=X`, `EUR/USD`, `ETH/BTC` — is offered whether or not the list knows
+it. A bare US ticker is left to the list on purpose: `nvidia` is a valid
+ten-character US code as far as the symbol layer is concerned, and offering
+it would put a row on the list that can never quote.
+
+Venues Pulse does not model are dropped rather than guessed at, so a Milan
+or Frankfurt-floor listing never joins the watchlist under a US badge.
+
+Spot gold and silver and the Shanghai Gold Exchange are not offered: Yahoo
+has no working spot symbol, and pricing a spot row off a futures contract
+would be a different instrument under the row's name.
 
 ## Data
 
 Quotes come from Yahoo Finance's chart endpoint, covering US, Hong Kong,
-Shanghai, Shenzhen, Tokyo, both Korean boards and the COMEX/NYMEX metal
-contracts. US symbols are read over an extended-session window, so a pre- or
+Shanghai, Shenzhen, Tokyo, both Korean boards, both Taiwan boards, London,
+Xetra, Paris, Amsterdam, SIX, currency pairs and the COMEX/NYMEX metal
+contracts. Crypto pairs come from Binance Spot's public market-data host
+(`data-api.binance.vision`): one request per pair returns the last 24 hours
+in five-minute bars, which carry the price, the 24-hour change, the range
+and the row's line. US symbols are read over an extended-session window, so a pre- or
 post-market price shows as such and is measured against the regular close
 rather than yesterday's.
 
-Delay is per market and is shown in the quote detail: the US is real time,
-Hong Kong and the Chinese boards about fifteen minutes, Tokyo and Seoul about
-twenty, the metal contracts about ten.
+Delay is per market and is shown in the quote detail, as Yahoo states it:
+the US, currencies and crypto are real time, Hong Kong, the Chinese boards,
+Xetra, Paris and Amsterdam about fifteen minutes, Tokyo, Seoul, Taiwan and
+London about twenty, SIX about thirty, the metal contracts about ten.
 
 Requests are serialised one symbol per second, and a closed market is not
 polled at all. A twenty-symbol watchlist therefore refreshes over twenty
@@ -195,14 +229,13 @@ seconds and never trips the rate limit.
 
 ### Not yet wired
 
-The macOS app routes across several sources; this port currently ships one.
-Still to come: crypto through Binance (including the 1-second websocket
-ticker), spot precious metals and the Shanghai Gold Exchange, Korean real-time
-and Korean-language search through Naver, the Sina and Tencent providers,
-Longbridge real-time for HK/US/A-shares, and position tracking. The
-symbol layer already models all of them, which is why `BTC/USDT` and `XAU`
-parse but are refused by the Yahoo adapter rather than quietly priced off the
-wrong instrument.
+The macOS app routes across several sources; this port ships Yahoo and
+Binance. Not here: Binance's 1-second websocket ticker (crypto is polled with
+everything else), spot precious metals and the Shanghai Gold Exchange, Korean
+real-time through Naver, the Sina and Tencent providers, Longbridge real-time
+for HK/US/A-shares, and position tracking. The symbol layer models spot
+metals already, which is why `XAU` parses but is refused rather than quietly
+priced off the wrong instrument.
 
 ## IPC
 

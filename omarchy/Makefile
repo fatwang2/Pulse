@@ -18,7 +18,7 @@ QML_FILES := Panel.qml QuoteFeed.qml Watchlist.qml SymbolSearch.qml CandleStore.
 test: test-js test-source
 
 test-js:
-	node --test tests/test_session_order.js tests/test_market.js tests/test_symbol_id.js tests/test_yahoo_adapter.js tests/test_yahoo_search.js tests/test_model.js tests/test_config.js tests/test_plaintext.js
+	node --test tests/test_session_order.js tests/test_market.js tests/test_symbol_id.js tests/test_yahoo_adapter.js tests/test_yahoo_search.js tests/test_model.js tests/test_config.js tests/test_plaintext.js tests/test_catalog.js tests/test_binance.js
 
 test-source:
 	bash tests/test_panel_source.sh

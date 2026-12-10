@@ -13,6 +13,7 @@ var KIND_SECURITY = "security"
 var KIND_INDEX = "index"
 var KIND_METAL = "metal"
 var KIND_CRYPTO = "crypto"
+var KIND_FX = "fx"
 
 // Semantic index identities and the market each belongs to.
 var INDEXES = {
@@ -29,7 +30,14 @@ var INDEXES = {
   shenzhenComponent:   { market: "sz", code: "399001" },
   chiNext:             { market: "sz", code: "399006" },
   nikkei225:           { market: "jp", code: "N225" },
-  kospi:               { market: "kr", code: "KOSPI" }
+  kospi:               { market: "kr", code: "KOSPI" },
+  taiex:               { market: "tw", code: "TWII" },
+  tpex:                { market: "two", code: "TWOII" },
+  ftse100:             { market: "uk", code: "FTSE" },
+  dax:                 { market: "de", code: "GDAXI" },
+  cac40:               { market: "fr", code: "FCHI" },
+  aex:                 { market: "nl", code: "AEX" },
+  smi:                 { market: "ch", code: "SSMI" }
 }
 
 // Metal identities. `spot` instruments are the ones a person means by "gold";
@@ -68,7 +76,16 @@ var INDEX_ALIASES = {
   shenzhenComponent:  ["399001"],
   chiNext:            ["399006"],
   nikkei225:          ["N225", "NKY"],
-  kospi:              ["KOSPI", "KS11"]
+  kospi:              ["KOSPI", "KS11"],
+  // Bare `DAX` and `SMI` are left out on purpose: `DAX` is a US-listed ETF,
+  // and a typed code must not land on the wrong instrument.
+  taiex:              ["TWII", "TAIEX"],
+  tpex:               ["TWOII", "TPEX"],
+  ftse100:            ["FTSE", "UKX"],
+  dax:                ["GDAXI"],
+  cac40:              ["FCHI", "CAC40", "PX1"],
+  aex:                ["AEX"],
+  smi:                ["SSMI"]
 }
 
 // A market suffix already consumed by `parse` may still be present when a code
@@ -77,7 +94,7 @@ function bareIndexCode(code) {
   return String(code || "")
     .replace(/^\s+|\s+$/g, "")
     .toUpperCase()
-    .replace(/\.(US|HK|SH|SS|SZ|T|KS|KQ)$/, "")
+    .replace(/\.(US|HK|SH|SS|SZ|T|KS|KQ|TW|TWO|L|DE|PA|AS|SW)$/, "")
     .replace(/^[\^.]/, "")
 }
 
@@ -104,6 +121,25 @@ function metalIDFor(code) {
   return null
 }
 
+// Currencies a pair may name. The offshore yuan has no ISO code of its own but
+// trades as one. A pair has to be two of these, so `USDCNY` reads as a pair
+// while an arbitrary six-letter ticker does not.
+var CURRENCIES = ["USD", "CNY", "CNH", "EUR", "GBP", "HKD", "JPY", "AUD", "CAD", "CHF",
+                  "SGD", "NZD", "KRW", "TWD", "THB", "INR", "MXN", "TRY", "BRL", "SEK",
+                  "NOK", "DKK", "PLN", "ZAR", "IDR", "MYR", "PHP", "VND", "ILS", "AED",
+                  "SAR", "CZK", "HUF"]
+
+// A currency pair as typed: `USDCNY`, `USD/CNY`, `usd-cny` or Yahoo's
+// `USDCNY=X`. Null when it is not two different known currencies.
+function parseForexPair(raw) {
+  var text = trimmed(raw).toUpperCase().replace(/=X$/, "").replace(/[\s\/_\-]/g, "")
+  if (!/^[A-Z]{6}$/.test(text)) return null
+  var base = text.slice(0, 3)
+  var quote = text.slice(3)
+  if (base === quote || CURRENCIES.indexOf(base) < 0 || CURRENCIES.indexOf(quote) < 0) return null
+  return { base: base, quote: quote }
+}
+
 function parseCryptoPair(raw) {
   var normalized = trimmed(raw).toUpperCase()
   var separator = normalized.indexOf("/") >= 0 ? "/" : "-"
@@ -125,6 +161,14 @@ var CODE_PATTERNS = {
   jp: /^[0-9][0-9A-Z]{3}$/,
   kr: /^\d{6}$/,
   kq: /^\d{6}$/,
+  // Taiwan codes are four to six digits, and some ETFs end in a letter (00631L).
+  tw: /^\d{4,6}[A-Z]?$/,
+  two: /^\d{4,6}[A-Z]?$/,
+  uk: /^[A-Z0-9][A-Z0-9\-]{0,11}$/,
+  de: /^[A-Z0-9][A-Z0-9\-]{0,11}$/,
+  fr: /^[A-Z0-9][A-Z0-9\-]{0,11}$/,
+  nl: /^[A-Z0-9][A-Z0-9\-]{0,11}$/,
+  ch: /^[A-Z0-9][A-Z0-9\-]{0,11}$/,
   metal: /^[A-Z0-9]{1,8}$/,
   metalCN: /^[A-Z0-9]{1,8}$/
 }
@@ -157,7 +201,15 @@ function create(market, code) {
     return { kind: KIND_CRYPTO, market: "crypto", pair: pair }
   }
 
-  var metal = metalIDFor(code)
+  if (normalizedMarket === "fx") {
+    var fx = parseForexPair(code)
+    if (!fx) return null
+    return { kind: KIND_FX, market: "fx", pair: fx }
+  }
+
+  // A metal contract has no venue suffix, so only an unsuffixed code can be
+  // one: `AI.PA` is Air Liquide in Paris, not a palladium contract.
+  var metal = (normalizedMarket === "us" || Market.isMetal(normalizedMarket)) ? metalIDFor(code) : null
   if (metal) return { kind: KIND_METAL, market: METALS[metal].market, id: metal }
 
   var index = indexIDFor(normalizedMarket, code)
@@ -174,6 +226,7 @@ function code(symbol) {
     case KIND_INDEX: return INDEXES[symbol.id].code
     case KIND_METAL: return METALS[symbol.id].code
     case KIND_CRYPTO: return symbol.pair.baseAsset + "-" + symbol.pair.quoteAsset
+    case KIND_FX: return symbol.pair.base + symbol.pair.quote
     default: return symbol.code
   }
 }
@@ -181,6 +234,9 @@ function code(symbol) {
 function displayCode(symbol) {
   if (symbol && symbol.kind === KIND_CRYPTO) {
     return symbol.pair.baseAsset + "/" + symbol.pair.quoteAsset
+  }
+  if (symbol && symbol.kind === KIND_FX) {
+    return symbol.pair.base + "/" + symbol.pair.quote
   }
   return code(symbol)
 }
@@ -198,18 +254,29 @@ function toString(symbol) {
     case "jp": return base + ".T"
     case "kr": return base + ".KS"
     case "kq": return base + ".KQ"
+    case "tw": return base + ".TW"
+    case "two": return base + ".TWO"
+    case "uk": return base + ".L"
+    case "de": return base + ".DE"
+    case "fr": return base + ".PA"
+    case "nl": return base + ".AS"
+    case "ch": return base + ".SW"
+    // Yahoo's spelling, kept because `USDCNY` alone could be read as a ticker.
+    case "fx": return base + "=X"
     case "crypto": return displayCode(symbol)
     default: return base
   }
 }
 
-var SUFFIX_MARKETS = { HK: "hk", SH: "sh", SS: "sh", SZ: "sz", T: "jp", KS: "kr", KQ: "kq" }
+var SUFFIX_MARKETS = { HK: "hk", SH: "sh", SS: "sh", SZ: "sz", T: "jp", KS: "kr", KQ: "kq",
+                       TW: "tw", TWO: "two", L: "uk", DE: "de", PA: "fr", AS: "nl", SW: "ch" }
 
 // Parses the canonical form back into an identity. A code with no suffix is a
 // US ticker, which is the one market whose symbols carry no venue marker.
 function parse(raw) {
   var value = trimmed(raw)
   if (!value) return null
+  if (/=X$/i.test(value)) return create("fx", value)
   if (value.indexOf("/") >= 0) return create("crypto", value)
 
   var dot = value.lastIndexOf(".")
@@ -224,12 +291,14 @@ function parse(raw) {
 
 function currencyCode(symbol) {
   if (symbol && symbol.kind === KIND_CRYPTO) return symbol.pair.quoteAsset
+  if (symbol && symbol.kind === KIND_FX) return symbol.pair.quote
   return Market.currencyCode(symbol ? symbol.market : "us")
 }
 
 function isIndex(symbol) { return !!symbol && symbol.kind === KIND_INDEX }
 function isMetal(symbol) { return !!symbol && symbol.kind === KIND_METAL }
 function isCrypto(symbol) { return !!symbol && symbol.kind === KIND_CRYPTO }
+function isForex(symbol) { return !!symbol && symbol.kind === KIND_FX }
 function isSpotMetal(symbol) { return isMetal(symbol) && METALS[symbol.id].spot }
 
 function equal(a, b) {
@@ -241,6 +310,10 @@ if (typeof module !== "undefined") module.exports = {
   KIND_INDEX: KIND_INDEX,
   KIND_METAL: KIND_METAL,
   KIND_CRYPTO: KIND_CRYPTO,
+  KIND_FX: KIND_FX,
+  CURRENCIES: CURRENCIES,
+  parseForexPair: parseForexPair,
+  isForex: isForex,
   INDEXES: INDEXES,
   METALS: METALS,
   create: create,

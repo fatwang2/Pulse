@@ -209,3 +209,11 @@ test("recent searches hold the last eight, newest first, repeats refreshed", () 
   // And they round trip.
   assert.deepEqual(Config.parse(Config.serialize(config)).recentSearches, config.recentSearches)
 })
+
+test("price colors default to green and only take known modes", () => {
+  assert.equal(Config.parse("{}").priceColors, "green-up")
+  assert.equal(Config.parse('{"priceColors":"red-up"}').priceColors, "red-up")
+  assert.equal(Config.parse('{"priceColors":"purple"}').priceColors, "green-up")
+  const next = Config.setValue(Config.emptyConfig(), "priceColors", "red-up-stocks")
+  assert.equal(Config.parse(Config.serialize(next)).priceColors, "red-up-stocks")
+})

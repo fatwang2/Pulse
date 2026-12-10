@@ -33,8 +33,24 @@ test("wire mapping round trips", () => {
 
 test("markets Pulse does not model are refused, not guessed at", () => {
   // Guessing US would put a Frankfurt listing on the watchlist under a US badge.
-  for (const wire of ["BMW.DE", "9TO.F", "0R2V.L", "EURUSD=X", "CL=F", ""]) {
+  for (const wire of ["9TO.F", "BMW.MI", "CL=F", "XYZABC=X", ""]) {
     assert.equal(Yahoo.symbolFromWire(wire), null, wire)
+  }
+})
+
+test("Taiwan, Europe and currency pairs map to their own markets", () => {
+  const cases = {
+    "2330.TW": ["tw", "2330.TW"], "6488.TWO": ["two", "6488.TWO"],
+    "VOD.L": ["uk", "VOD.L"], "BMW.DE": ["de", "BMW.DE"], "MC.PA": ["fr", "MC.PA"],
+    "ASML.AS": ["nl", "ASML.AS"], "NESN.SW": ["ch", "NESN.SW"],
+    "EURUSD=X": ["fx", "EURUSD=X"], "^FTSE": ["uk", "FTSE.L"], "^TWII": ["tw", "TWII.TW"]
+  }
+  for (const [wire, [market, key]] of Object.entries(cases)) {
+    const symbol = Yahoo.symbolFromWire(wire)
+    assert.equal(symbol && symbol.market, market, wire)
+    assert.equal(SymbolID.toString(symbol), key, wire)
+    // And back: the wire spelling round-trips.
+    assert.equal(Yahoo.wireSymbol(symbol), wire, wire)
   }
 })
 
@@ -81,7 +97,7 @@ test("only instrument types that can become a row survive", () => {
       { symbol: "BTC-USD", quoteType: "CRYPTOCURRENCY", longname: "Bitcoin" }
     ]
   }
-  assert.deepEqual(Yahoo.parseSearch(payload).map(r => r.key), ["AAPL", "GLD", "SPX"])
+  assert.deepEqual(Yahoo.parseSearch(payload).map(r => r.key), ["AAPL", "GLD", "SPX", "USDJPY=X"])
 })
 
 test("one instrument appears once, however many spellings Yahoo returns", () => {

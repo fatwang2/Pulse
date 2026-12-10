@@ -152,3 +152,10 @@ test("the regular session's own change is measured against its own reference", (
   assert.equal(Model.regularSessionChangePercent(q), 2)
   assert.equal(Model.regularSessionChangePercent(quote("AAPL")), null)
 })
+
+test("the price colors setting decides which markets show gains in red", () => {
+  assert.equal(Model.redForGains("green-up", "hk"), false)
+  assert.equal(Model.redForGains("red-up", "crypto"), true)
+  assert.equal(Model.redForGains("red-up-stocks", "sh"), true)
+  assert.equal(Model.redForGains("red-up-stocks", "crypto"), false)
+})

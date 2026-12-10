@@ -13,6 +13,17 @@ var MARKETS = {
   jp:      { currency: "JPY", timeZone: "Asia/Tokyo",       utcOffsetMinutes: 540,  label: "JP" },
   kr:      { currency: "KRW", timeZone: "Asia/Seoul",       utcOffsetMinutes: 540,  label: "KR" },
   kq:      { currency: "KRW", timeZone: "Asia/Seoul",       utcOffsetMinutes: 540,  label: "KR" },
+  tw:      { currency: "TWD", timeZone: "Asia/Taipei",      utcOffsetMinutes: 480,  label: "TW" },
+  two:     { currency: "TWD", timeZone: "Asia/Taipei",      utcOffsetMinutes: 480,  label: "TW" },
+  // London quotes some lines in pence and some in pounds or dollars; the
+  // quote's own currency wins over this one whenever the source sends it.
+  uk:      { currency: "GBP", timeZone: "Europe/London",    utcOffsetMinutes: null, label: "UK" },
+  de:      { currency: "EUR", timeZone: "Europe/Berlin",    utcOffsetMinutes: null, label: "DE" },
+  fr:      { currency: "EUR", timeZone: "Europe/Paris",     utcOffsetMinutes: null, label: "FR" },
+  nl:      { currency: "EUR", timeZone: "Europe/Amsterdam", utcOffsetMinutes: null, label: "NL" },
+  ch:      { currency: "CHF", timeZone: "Europe/Zurich",    utcOffsetMinutes: null, label: "CH" },
+  // A currency pair's currency is its quote side; this is only the fallback.
+  fx:      { currency: "USD", timeZone: "UTC",              utcOffsetMinutes: 0,    label: "FX" },
   crypto:  { currency: "USD", timeZone: "UTC",              utcOffsetMinutes: 0,    label: "CRYPTO" },
   metal:   { currency: "USD", timeZone: "America/New_York", utcOffsetMinutes: null, label: "METAL" },
   metalCN: { currency: "CNY", timeZone: "Asia/Shanghai",    utcOffsetMinutes: 480,  label: "METAL" }
@@ -22,12 +33,14 @@ var MARKETS = {
 // does: which board a stock sits on is already in its symbol suffix.
 var DISPLAY_LABELS = {
   us: "US", hk: "HK", sh: "CN", sz: "CN", jp: "JP", kr: "KR", kq: "KR",
-  crypto: "CRYPTO", metal: "METAL", metalCN: "METAL"
+  tw: "TW", two: "TW", uk: "UK", de: "DE", fr: "FR", nl: "NL", ch: "CH",
+  fx: "FX", crypto: "CRYPTO", metal: "METAL", metalCN: "METAL"
 }
 
 // Rows are grouped by market and stable within a market, so a price tick never
 // reorders the list. The API order inside a market is preserved.
-var MARKET_ORDER = ["us", "hk", "sh", "sz", "jp", "kr", "kq", "crypto", "metal", "metalCN"]
+var MARKET_ORDER = ["us", "hk", "sh", "sz", "jp", "kr", "kq", "tw", "two",
+                    "uk", "de", "fr", "nl", "ch", "fx", "crypto", "metal", "metalCN"]
 
 function isKnown(market) {
   return Object.prototype.hasOwnProperty.call(MARKETS, String(market))
@@ -64,6 +77,14 @@ function isKorea(market) {
   return market === "kr" || market === "kq"
 }
 
+function isTaiwan(market) {
+  return market === "tw" || market === "two"
+}
+
+function isEurope(market) {
+  return market === "uk" || market === "de" || market === "fr" || market === "nl" || market === "ch"
+}
+
 function isMetal(market) {
   return market === "metal" || market === "metalCN"
 }
@@ -86,6 +107,18 @@ var SESSIONS = {
   jp:      [[540, 690], [750, 930]],  // 09:00-11:30, 12:30-15:30
   kr:      [[540, 930]],              // 09:00-15:30
   kq:      [[540, 930]],
+  tw:      [[540, 810]],              // 09:00-13:30, both Taiwan boards
+  two:     [[540, 810]],
+  // European venues keep DST, so their windows are local and the null offset
+  // above lets the caller poll rather than trust a constant.
+  uk:      [[480, 990]],              // 08:00-16:30
+  de:      [[540, 1050]],             // 09:00-17:30 Xetra
+  fr:      [[540, 1050]],
+  nl:      [[540, 1050]],
+  ch:      [[540, 1050]],
+  // Currencies trade round the clock on weekdays. Weekends are read in UTC,
+  // which is close enough to the Sunday-evening open for a polling decision.
+  fx:      [[0, 1440]],
   metal:   [[0, 1440]],               // effectively round the clock
   metalCN: [[540, 900], [1260, 1440], [0, 150]]
 }
@@ -147,6 +180,8 @@ if (typeof module !== "undefined") module.exports = {
   priority: priority,
   isChinaA: isChinaA,
   isKorea: isKorea,
+  isTaiwan: isTaiwan,
+  isEurope: isEurope,
   isMetal: isMetal,
   localMinutes: localMinutes,
   localWeekday: localWeekday,

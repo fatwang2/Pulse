@@ -1,6 +1,6 @@
 import QtQuick
 import "SymbolID.js" as SymbolID
-import "YahooAdapter.js" as Yahoo
+import "Sources.js" as Sources
 
 // Candles for the detail chart, fetched on demand and cached per symbol and
 // period. History barely moves — a daily candle changes once a session — so a
@@ -40,7 +40,7 @@ QtObject {
     if (root._pending[key]) return
 
     var symbol = SymbolID.parse(symbolKey)
-    var spec = symbol ? Yahoo.candleRequest(symbol, period) : null
+    var spec = symbol ? Sources.candleRequest(symbol, period) : null
     if (!spec) return
 
     root._pending[key] = true
@@ -57,7 +57,7 @@ QtObject {
       var candles = null
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
-          candles = Yahoo.parseCandles(JSON.parse(xhr.responseText))
+          candles = Sources.parseCandles(symbol, JSON.parse(xhr.responseText))
         } catch (e) {
           candles = null
         }

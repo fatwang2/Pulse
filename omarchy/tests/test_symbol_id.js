@@ -66,3 +66,43 @@ test("currency follows the market, and the quote asset for crypto", () => {
   assert.equal(SymbolID.currencyCode(SymbolID.parse("005930.KS")), "KRW")
   assert.equal(SymbolID.currencyCode(SymbolID.parse("600519.SH")), "CNY")
 })
+
+test("Taiwan and European listings round trip under their own suffixes", () => {
+  const cases = { "2330.TW": "tw", "6488.TWO": "two", "00631L.TW": "tw", "VOD.L": "uk",
+                  "SAP.DE": "de", "MC.PA": "fr", "ASML.AS": "nl", "NESN.SW": "ch" }
+  for (const [raw, market] of Object.entries(cases)) {
+    const symbol = SymbolID.parse(raw)
+    assert.equal(symbol && symbol.market, market, raw)
+    assert.equal(SymbolID.toString(symbol), raw, raw)
+  }
+})
+
+test("a venue-suffixed code is never read as a metal contract", () => {
+  // Air Liquide in Paris, not palladium; a bare PA still is.
+  assert.equal(SymbolID.parse("AI.PA").kind, "security")
+  assert.equal(SymbolID.parse("PA").kind, "metal")
+  assert.equal(SymbolID.parse("GC.L").kind, "security")
+})
+
+test("currency pairs parse from Yahoo's spelling and print as a pair", () => {
+  const pair = SymbolID.parse("USDCNY=X")
+  assert.equal(pair.kind, "fx")
+  assert.equal(SymbolID.toString(pair), "USDCNY=X")
+  assert.equal(SymbolID.displayCode(pair), "USD/CNY")
+  assert.equal(SymbolID.currencyCode(pair), "CNY")
+  assert.equal(SymbolID.toString(SymbolID.create("fx", "eur/usd")), "EURUSD=X")
+  // Two currencies, and two different ones.
+  assert.equal(SymbolID.parse("USDUSD=X"), null)
+  assert.equal(SymbolID.parse("ABCDEF=X"), null)
+  // Without the marker a six-letter code is still a ticker.
+  assert.equal(SymbolID.parse("USDCNY").kind, "security")
+})
+
+test("European and Taiwan indices resolve from Yahoo's and Pulse's spellings", () => {
+  assert.equal(SymbolID.toString(SymbolID.parse("^FTSE")), "FTSE.L")
+  assert.equal(SymbolID.toString(SymbolID.parse("FTSE.L")), "FTSE.L")
+  assert.equal(SymbolID.toString(SymbolID.parse("^GDAXI")), "GDAXI.DE")
+  assert.equal(SymbolID.toString(SymbolID.parse("TAIEX")), "TWII.TW")
+  // DAX alone is a US-listed ETF, so it is not taken for the index.
+  assert.equal(SymbolID.parse("DAX").kind, "security")
+})

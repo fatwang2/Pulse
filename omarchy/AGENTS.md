@@ -41,6 +41,17 @@ from a provider's search index, so it never needs to check one. Here the
 watchlist is a file a person edits by hand, so `SymbolID.create` refuses a code
 that cannot resolve rather than creating a row that can never quote.
 
+`BinanceAdapter.js` and `Catalog.js` are not ports of the Mac source: they
+follow the Pulse Raycast extension (`raycast/src/lib/quotes.ts` and
+`search.ts`), which is the reference for what this edition covers. Keep the
+scope at that level; this edition is not meant to match the Mac app.
+`Sources.js` is the only place that decides which adapter prices a symbol.
+
+`Catalog.js` folds fifty thousand listings. The shell's interpreter takes
+several seconds for that, so `SymbolSearch.qml` builds the index in
+time-boxed slices on a timer; never build it in one call on the UI thread.
+WorkerScript was tried and cannot `.import` these modules.
+
 ## JavaScript modules
 
 QML resources declare dependencies with `.import "X.js" as X`, which must be

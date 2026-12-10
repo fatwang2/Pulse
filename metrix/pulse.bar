@@ -1,7 +1,10 @@
-<bar protocol-version="0" version="1.0.0" id="pulse" title="Pulse for Metrix.Bar"
+<bar protocol-version="0" version="1.1.0" id="pulse" title="Pulse for Metrix.Bar"
      category="finance" description="A lightweight edition of Pulse for Mac: a stock and crypto watchlist with intraday charts, from Yahoo Finance and Binance."
      license="MIT" homepage="https://www.pulseticker.app/" refresh="1m" material="glass"
+     widget="true" notch="true" pause-on-battery="true"
      icon="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEzNCAyMTUgNzU2IDU4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNzIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE3MCA1MTJIMjkyQzMxNiA1MTIgMzI4IDQ3NiAzNDggNDc2QzM3MSA0NzYgMzgzIDUzNyA0MDUgNTM3QzQyNSA1MzcgNDQ0IDQyMyA0OTMgMjc4QzUwMiAyNTEgNTIwIDI1MSA1MjkgMjgwTDYyNyA3MjhDNjM0IDc1OSA2NTQgNzU5IDY2NiA3MzBMNzM4IDUyMEM3NDQgNTAzIDc1NiA0OTggNzc0IDQ5OEg4NTQiLz48L3N2Zz4=">
+  <locale lang="zh-Hans" title="Pulse for Metrix.Bar" description="Pulse for Mac 的轻量版：股票和加密货币自选，带分时走势，行情来自 Yahoo Finance 和 Binance。" />
+  <locale lang="zh-Hant" title="Pulse for Metrix.Bar" description="Pulse for Mac 的輕量版：股票與加密貨幣自選，附分時走勢，行情來自 Yahoo Finance 與 Binance。" />
   <permissions>
     <network origin="https://query1.finance.yahoo.com" />
     <network origin="https://data-api.binance.vision" />
@@ -9,21 +12,58 @@
   </permissions>
   <inputs>
     <input name="symbols" type="string" label="Starting watchlist" default="AAPL, NVDA, ^GSPC, 0700.HK, BTC/USDT" required="true"
-           help="Add, remove and reorder tickers in the panel with the + button. Editing this field replaces the panel's watchlist with these Yahoo Finance tickers or Binance Spot pairs: AAPL, 0700.HK, 600519.SS, ^GSPC, BTC/USDT." />
-    <input name="menubar" type="select" label="Menu bar" default="quote">
-      <option value="quote" label="First ticker's quote" />
-      <option value="icon" label="Pulse icon only" />
+           help="Add, remove and reorder tickers in the panel with the + button. Editing this field replaces the panel's watchlist with these Yahoo Finance tickers or Binance Spot pairs: AAPL, 0700.HK, 600519.SS, ^GSPC, BTC/USDT.">
+      <locale lang="zh-Hans" label="初始自选" help="在面板里用 + 按钮添加、删除和排序。修改这里会用这些 Yahoo Finance 代码或 Binance 现货交易对替换面板里的自选：AAPL、0700.HK、600519.SS、^GSPC、BTC/USDT。" />
+      <locale lang="zh-Hant" label="初始自選" help="在面板中用 + 按鈕新增、刪除與排序。修改這裡會以這些 Yahoo Finance 代碼或 Binance 現貨交易對取代面板中的自選：AAPL、0700.HK、600519.SS、^GSPC、BTC/USDT。" />
+    </input>
+    <input name="menubar" type="select" label="Menu bar" default="chart">
+      <locale lang="zh-Hans" label="菜单栏" />
+      <locale lang="zh-Hant" label="選單列" />
+      <option value="chart" label="First ticker's quote and today's line">
+        <locale lang="zh-Hans" label="第一个标的的行情和分时走势" />
+        <locale lang="zh-Hant" label="第一個標的的行情與分時走勢" />
+      </option>
+      <option value="quote" label="First ticker's quote">
+        <locale lang="zh-Hans" label="第一个标的的行情" />
+        <locale lang="zh-Hant" label="第一個標的的行情" />
+      </option>
+      <option value="icon" label="Pulse icon only">
+        <locale lang="zh-Hans" label="只显示 Pulse 图标" />
+        <locale lang="zh-Hant" label="只顯示 Pulse 圖示" />
+      </option>
     </input>
     <input name="colors" type="select" label="Up / down colors" default="green-up">
-      <option value="green-up" label="Green up, red down" />
-      <option value="red-up" label="Red up, green down" />
+      <locale lang="zh-Hans" label="涨跌颜色" />
+      <locale lang="zh-Hant" label="漲跌顏色" />
+      <option value="green-up" label="Green up, red down">
+        <locale lang="zh-Hans" label="绿涨红跌" />
+        <locale lang="zh-Hant" label="綠漲紅跌" />
+      </option>
+      <option value="red-up" label="Red up, green down">
+        <locale lang="zh-Hans" label="红涨绿跌" />
+        <locale lang="zh-Hant" label="紅漲綠跌" />
+      </option>
     </input>
   </inputs>
   <docs><![CDATA[Pulse for Metrix.Bar shows a watchlist of stocks, indices and crypto pairs with today's line for each, and a detail view with the day's chart, open, high, low and previous close.
 
-Press + in the panel to search by ticker or company name in English, Chinese, Japanese or Korean (AAPL, Tencent, 腾讯, 600519, BTC) and add to the watchlist. Search runs on your computer over Pulse's symbol catalog, downloaded from pulseticker.app at most once a day; what you type is not sent anywhere. Right-click a row to move it to the top, reorder it or remove it; the first one is shown in the menu bar. The watchlist is kept on your computer. The "Starting watchlist" setting takes Yahoo Finance tickers (AAPL, 0700.HK, 600519.SS, 7203.T, ^GSPC, GC=F) or Binance Spot pairs written BASE/QUOTE (BTC/USDT); editing it replaces the panel's list.
+Press + in the panel to search by ticker or company name in English, Chinese, Japanese or Korean (AAPL, Tencent, 腾讯, 600519, BTC) and add to the watchlist. Search runs on your computer over Pulse's symbol catalog, downloaded from pulseticker.app at most once a day; what you type is not sent anywhere. Right-click a row to move it to the top, reorder it or remove it; the first one is shown in the menu bar, with today's line beside it on macOS. The watchlist is kept on your computer. The "Starting watchlist" setting takes Yahoo Finance tickers (AAPL, 0700.HK, 600519.SS, 7203.T, ^GSPC, GC=F) or Binance Spot pairs written BASE/QUOTE (BTC/USDT); editing it replaces the panel's list.
 
-Quotes refresh every minute and may be delayed by the exchange. Stocks come from Yahoo Finance, crypto from Binance's public Spot data. Pulse for Metrix.Bar is a free, lightweight edition. The full experience is Pulse for Mac: positions with today's and total P&L, US pre-market and after-hours charts, 5-minute to monthly candlesticks with volume, a rotating menu bar ticker, named watchlists, and a local MCP server for AI agents. Every feature is free to try for 30 days: https://www.pulseticker.app/]]></docs>
+The watchlist can also sit in a desktop widget (small, medium or large) and, with Metrix.Bar Plus, in the notch: the first ticker beside the camera, and the top of the watchlist when it expands.
+
+Quotes refresh every minute and may be delayed by the exchange; on battery power they refresh when you open the panel or press Refresh. Stocks come from Yahoo Finance, crypto from Binance's public Spot data. Pulse for Metrix.Bar is a free, lightweight edition. The full experience is Pulse for Mac: positions with today's and total P&L, US pre-market and after-hours charts, 5-minute to monthly candlesticks with volume, a rotating menu bar ticker, named watchlists, and a local MCP server for AI agents. Every feature is free to try for 14 days: https://www.pulseticker.app/]]><locale lang="zh-Hans"><![CDATA[Pulse for Metrix.Bar 显示股票、指数和加密货币交易对的自选列表，每个标的带当天走势；点开可以看当天的分时图、开盘、最高、最低和昨收。
+
+在面板里按 + 用代码或公司名搜索（支持中英日韩，例如 AAPL、腾讯、600519、BTC）并加入自选。搜索在你的电脑上基于 Pulse 的代码表进行，代码表每天最多从 pulseticker.app 下载一次，你输入的内容不会发送到任何地方。右键某一行可以置顶、调整顺序或移除；第一个标的显示在菜单栏，macOS 上旁边还会显示当天走势。自选列表保存在你的电脑上。「初始自选」设置填写 Yahoo Finance 代码（AAPL、0700.HK、600519.SS、7203.T、^GSPC、GC=F）或写成 BASE/QUOTE 的 Binance 现货交易对（BTC/USDT），修改它会替换面板里的列表。
+
+自选还可以放进桌面小组件（小、中、大），开通 Metrix.Bar Plus 后也能放进刘海：摄像头两侧显示第一个标的，展开后显示自选前几行。
+
+行情每分钟刷新，交易所可能有延迟；使用电池时，打开面板或点刷新才会更新。股票数据来自 Yahoo Finance，加密货币来自 Binance 公开现货数据。Pulse for Metrix.Bar 是免费的轻量版，完整体验请用 Pulse for Mac：持仓的当日与累计盈亏、美股盘前盘后分时、5 分钟到月线的 K 线和成交量、菜单栏轮播行情、多个自选分组，以及给 AI 助手用的本地 MCP 服务。所有功能可免费试用 14 天：https://www.pulseticker.app/]]></locale><locale lang="zh-Hant"><![CDATA[Pulse for Metrix.Bar 顯示股票、指數與加密貨幣交易對的自選清單，每個標的附當天走勢；點開可查看當天的分時圖、開盤、最高、最低與昨收。
+
+在面板中按 + 以代碼或公司名稱搜尋（支援中英日韓，例如 AAPL、騰訊、600519、BTC）並加入自選。搜尋在你的電腦上依據 Pulse 的代碼表進行，代碼表每天最多從 pulseticker.app 下載一次，你輸入的內容不會傳送到任何地方。右鍵某一列可以置頂、調整順序或移除；第一個標的顯示在選單列，macOS 上旁邊還會顯示當天走勢。自選清單保存在你的電腦上。「初始自選」設定填寫 Yahoo Finance 代碼（AAPL、0700.HK、600519.SS、7203.T、^GSPC、GC=F）或寫成 BASE/QUOTE 的 Binance 現貨交易對（BTC/USDT），修改它會取代面板中的清單。
+
+自選也可以放進桌面小工具（小、中、大），開通 Metrix.Bar Plus 後也能放進瀏海：鏡頭兩側顯示第一個標的，展開後顯示自選前幾列。
+
+行情每分鐘更新，交易所可能有延遲；使用電池時，開啟面板或按重新整理才會更新。股票資料來自 Yahoo Finance，加密貨幣來自 Binance 公開現貨資料。Pulse for Metrix.Bar 是免費的輕量版，完整體驗請使用 Pulse for Mac：持倉的當日與累計損益、美股盤前盤後分時、5 分鐘到月線的 K 線與成交量、選單列輪播行情、多個自選分組，以及給 AI 助理使用的本機 MCP 服務。所有功能可免費試用 14 天：https://www.pulseticker.app/]]></locale></docs>
   <script apis="shell match-media localStorage"><![CDATA[
 // Pulse for Metrix.Bar. MIT License, Copyright (c) SuperAgents, LLC.
 // Quote decoding and symbol rules follow Pulse for Herdr (fatwang2/Pulse, herdr/pulse/mods/pulse/quotes.js);
@@ -51,9 +91,11 @@ const STRINGS = {
     moveTop: "Move to Top", moveUp: "Move Up", moveDown: "Move Down", remove: "Remove",
     healthy: "Quotes healthy", failed: "Couldn't update quotes", updated: t => `Updated ${t}`,
     cta: "Get the full Pulse for Mac", ctaMenu: "Get the Full Pulse for Mac…",
-    ctaTip: "Positions and P&L, extended-hours charts, candlesticks, a rotating menu bar ticker and more. Free for 30 days.",
+    ctaTip: "Positions and P&L, extended-hours charts, candlesticks, a rotating menu bar ticker and more. Free for 14 days.",
     upsellTitle: "More in Pulse for Mac", upsellBody: "Candlesticks from 5 minutes to monthly, US pre-market and after hours, and your P&L.",
-    upsellAction: "Try free for 30 days",
+    upsellAction: "Try free for 14 days",
+    openPanel: "Open Pulse", widgetEmpty: "Add tickers in the Pulse panel", widgetLoading: "Loading quotes…",
+    more: n => `+${n} more`,
     price: "Price", intraday: "Intraday", last24h: "Last 24 hours", noChart: "No intraday data yet",
     marketData: "Market Data", open: "Open", high: "High", low: "Low", prevClose: "Prev Close", range: "Range %", volume: "Volume",
     sessions: {open: "Market open", pre: "Pre-market", post: "After hours", closed: "Market closed", "24h": "Trades 24h"},
@@ -76,9 +118,11 @@ const STRINGS = {
     moveTop: "置顶", moveUp: "上移", moveDown: "下移", remove: "移除",
     healthy: "行情正常", failed: "行情更新失败", updated: t => `更新于 ${t}`,
     cta: "解锁完整版 Pulse for Mac", ctaMenu: "获取完整版 Pulse for Mac…",
-    ctaTip: "持仓与盈亏、美股盘前盘后分时、K 线图、菜单栏轮播行情等完整功能，免费试用 30 天",
+    ctaTip: "持仓与盈亏、美股盘前盘后分时、K 线图、菜单栏轮播行情等完整功能，免费试用 14 天",
     upsellTitle: "在 Pulse for Mac 中查看更多", upsellBody: "5 分钟到月 K 的蜡烛图、美股盘前盘后分时，以及你的持仓盈亏。",
-    upsellAction: "免费试用 30 天",
+    upsellAction: "免费试用 14 天",
+    openPanel: "打开 Pulse", widgetEmpty: "在 Pulse 面板里添加自选", widgetLoading: "正在载入行情…",
+    more: n => `还有 ${n} 个`,
     price: "价格", intraday: "分时", last24h: "近 24 小时", noChart: "暂无分时数据",
     marketData: "行情数据", open: "开盘", high: "最高", low: "最低", prevClose: "昨收", range: "振幅", volume: "成交量",
     sessions: {open: "交易中", pre: "盘前", post: "盘后", closed: "已收盘", "24h": "24 小时交易"},
@@ -1102,6 +1146,175 @@ function addView() {
     h("Scroll", {grow: 1, minHeight: 0, fillWidth: true}, body));
 }
 
+// ---------------------------------------------------------------- menu bar line, widgets and notch
+
+// Optional host features, probed outside render (caniuse is async).
+const caps = {};
+async function probe() {
+  for (const name of ["render.tray.content"]) {
+    if (name in caps) continue;
+    try { caps[name] = !!(await $metrix.caniuse?.(name)); } catch { caps[name] = false; }
+  }
+}
+
+const outputsNow = () => { try { return typeof $metrix.outputs === "function" ? $metrix.outputs() : null; } catch { return null; } };
+const openPanel = () => { Promise.resolve().then(() => $metrix.panel.open()).catch(() => { /* no panel here */ }); };
+
+/** Today's line thinned to at most `max` points, on the same session axis as the panel. */
+function linePoints(q, max) {
+  const data = q && chartData(q);
+  if (!data) return null;
+  const step = Math.max(1, Math.ceil(data.points.length / max));
+  const points = data.points.filter((_, i) => i % step === 0 || i === data.points.length - 1);
+  return {points, yDomain: data.yDomain};
+}
+
+/** The menu bar item drawn by Metrix.Bar on macOS: the quote text and a small line, in the menu bar's tint. */
+function trayContent(q, text) {
+  const line = linePoints(q, 48);
+  const textW = Math.ceil(textWidth(text, 12, 0.62)) + 2, lineW = 30;
+  return h("Row", {width: Math.min(240, textW + (line ? lineW + 5 : 0)), height: 22, gap: 5, alignItems: "center"},
+    h("Text", {text, fontSize: 12, fontWeight: 500}),
+    line ? h("Chart", {type: "line", width: lineW, height: 14, strokeWidth: 1.2,
+      series: [{name: q.symbol, points: line.points.map(p => ({x: p.x, y: p.y}))}]}) : null);
+}
+
+// Widgets are static snapshots: no callbacks, the system background, and the time they were drawn.
+const wText = (text, props) => h("Text", {fontSize: 12, maxLines: 1, ...props}, text);
+const wTint = pct => pct === null || pct === 0 || !Number.isFinite(pct) ? "secondary" : (pct > 0) === redUp ? RED : GREEN;
+
+function widgetLine(q, color, height, width) {
+  const line = linePoints(q, 256);
+  if (!line) return h("Box", {height, ...(width ? {width} : {})});
+  return h("Chart", {type: "area", height, ...(width ? {width} : {}), yDomain: line.yDomain, strokeWidth: 1.5,
+    series: [{color, points: line.points.map(p => p.y)}]});
+}
+
+function widgetStatus() {
+  if (roundError) return wText(T.failed, {fontSize: 10, color: "warning"});
+  return lastSuccess ? wText(T.updated(localTime(lastSuccess)), {fontSize: 10, color: "secondary"}) : null;
+}
+
+function widgetHeader() {
+  return h("Row", {gap: 5, alignItems: "center"},
+    h("Icon", {svg: LOGO, size: 12, color: "accent"}),
+    wText("Pulse", {fontWeight: 600}),
+    h("Spacer"),
+    widgetStatus());
+}
+
+/** Nothing to draw yet: an empty watchlist, a first load or a failed one. */
+function widgetPlaceholder(family) {
+  const message = !watchlist.length ? T.widgetEmpty : roundError || T.widgetLoading;
+  return h("Column", {gap: 6},
+    family === "small" ? h("Row", {gap: 5, alignItems: "center"}, h("Icon", {svg: LOGO, size: 12, color: "accent"}), wText("Pulse", {fontWeight: 600})) : widgetHeader(),
+    h("Spacer"),
+    wText(message, {color: "secondary", textAlign: "center", maxLines: 3}),
+    h("Spacer"));
+}
+
+/** The lead ticker: name, price, change and today's line. */
+function widgetLead(q) {
+  const pct = changePercent(q), color = wTint(pct);
+  const name = nameOf(q.symbol), market = T.markets[q.market] || q.market.toUpperCase();
+  const title = h("Row", {gap: 4, alignItems: "center"},
+    wText(name, {fontSize: 13, fontWeight: 600}),
+    h("Badge", {text: market, fontSize: 9, fontWeight: 600, color: badgeColor(q.market), background: badgeColor(q.market) + "21"}));
+  const change = wText(`${formatPercent(pct)}  ${formatChange(q)}`, {fontSize: 12, fontWeight: 600, color});
+  const price = size => wText(formatPrice(q.price, q.market), {fontSize: size, fontWeight: 600});
+  // Windows draws the small card wide: quote on the left, line on the right.
+  if ($metrix.platform === "windows") {
+    return h("Row", {gap: 10, alignItems: "center"},
+      h("Column", {gap: 2}, title, price(22), change, widgetStatus()),
+      h("Spacer"),
+      widgetLine(q, color, 48, 120));
+  }
+  return h("Column", {gap: 2}, title, price(22), change, h("Spacer"), widgetLine(q, color, 36), widgetStatus());
+}
+
+function widgetRow(entry, chart) {
+  const q = quotes[entry.symbol];
+  const pct = q ? changePercent(q) : null, color = wTint(pct);
+  return h("Row", {gap: 8, alignItems: "center"},
+    h("Column", {gap: 1, width: chart ? 92 : 110},
+      wText(nameOf(entry.symbol), {fontWeight: 600}),
+      wText(entry.symbol, {fontSize: 10, color: "secondary"})),
+    chart && q ? widgetLine(q, color, 22, 96) : null,
+    h("Spacer"),
+    h("Column", {gap: 1, alignItems: "end"},
+      wText(q ? formatPrice(q.price, q.market) : "—", {fontWeight: 600}),
+      wText(q ? formatPercent(pct) : errors[entry.symbol] ? errorText(errors[entry.symbol]) : "…", {fontSize: 11, fontWeight: 600, color})));
+}
+
+function widgetList(count, chart) {
+  const shown = watchlist.slice(0, count), rest = watchlist.length - shown.length;
+  return h("Column", {gap: 6}, widgetHeader(), h("Spacer"), shown.map(e => widgetRow(e, chart)), h("Spacer"),
+    rest > 0 ? wText(T.more(rest), {fontSize: 10, color: "secondary"}) : null);
+}
+
+function widgets() {
+  const first = watchlist.length ? quotes[watchlist[0].symbol] : null;
+  const ready = watchlist.length && Object.keys(quotes).length;
+  const windows = $metrix.platform === "windows";
+  return {
+    small: first ? widgetLead(first) : widgetPlaceholder("small"),
+    // macOS and Linux draw medium wide and large tall; Windows draws medium roughly square.
+    medium: ready ? widgetList(windows ? 4 : 3, !windows) : widgetPlaceholder("medium"),
+    large: ready ? widgetList(windows ? 7 : 8, true) : widgetPlaceholder("large"),
+  };
+}
+
+// The island is black in both appearances, so the notch uses the dark text tokens.
+function notchView() {
+  const first = watchlist.length ? quotes[watchlist[0].symbol] : null;
+  const pct = first ? changePercent(first) : null, color = tint(pct);
+  const logo = size => h("Icon", {svg: LOGO, width: size, height: size * 0.77, fontSize: size, textColor: "accent"});
+  const expanded = outputsNow()?.notch === "expanded";
+  const showRow = symbol => { selected = symbol; if (mode !== "list") closeAdd(); $metrix.invalidate(); openPanel(); };
+  return {
+    compact: {
+      leading: first
+        ? h("Text", {fontSize: 12, fontWeight: 600, textColor: "text", singleLine: true}, [...shortName(first)].slice(0, 5).join("").trim())
+        : logo(16),
+      trailing: first
+        ? h("Text", {fontSize: 12, fontWeight: 600, fontFeatures: "tnum", textColor: pct ? color : "text", singleLine: true}, formatPercent(pct))
+        : null,
+    },
+    minimal: first && pct
+      ? h("Text", {fontSize: 11, fontWeight: 700, textColor: color}, pct > 0 ? "▲" : "▼")
+      : logo(13),
+    expanded: expanded ? (() => {
+      const shown = watchlist.slice(0, 6);
+      return h("Column", {gap: 2, fillWidth: true},
+        h("Row", {gap: 6, alignItems: "center", paddingX: 4, paddingBottom: 4},
+          logo(14),
+          h("Text", {fontSize: 12.5, fontWeight: 600, textColor: "text"}, "Pulse"),
+          h("Spacer"),
+          h("Text", {fontSize: 11, textColor: roundError ? "warning" : "textMuted", singleLine: true},
+            roundError ? T.failed : lastSuccess ? T.updated(localTime(lastSuccess)) : ""),
+          h("Row", {gap: 3, alignItems: "center", paddingX: 6, height: 22, radius: 5,
+              hover: {background: "surfaceHover"}, onClick: () => { selected = null; openPanel(); }},
+            h("Text", {fontSize: 11, fontWeight: 500, textColor: "accent", singleLine: true}, T.openPanel),
+            h("Icon", {svg: ICON.external, width: 10, height: 10, fontSize: 10, textColor: "accent", shrink: 0}))),
+        !shown.length
+          ? h("Text", {fontSize: 12, textColor: "textMuted", textAlign: "center", padding: 12}, T.widgetEmpty)
+          : shown.map(e => {
+              const q = quotes[e.symbol], p = q ? changePercent(q) : null, c = tint(p);
+              return h("Row", {key: e.symbol, gap: 10, paddingX: 6, height: 38, radius: 7, alignItems: "center", fillWidth: true,
+                  hover: {background: "surfaceHover"}, ...(q ? {onClick: () => showRow(e.symbol)} : {})},
+                titleColumn(nameOf(e.symbol), q ? q.market : marketOf(e.symbol), e.symbol, {width: 120, shrink: 0}),
+                q ? sparkline(q, c, 26, false) : h("Box", {grow: 1, basis: 0, minWidth: 0}),
+                h("Column", {width: 86, gap: 2, alignItems: "end", shrink: 0},
+                  h("Text", {fontSize: 12.5, fontWeight: 600, fontFeatures: "tnum", textColor: "text", singleLine: true}, q ? formatPrice(q.price, q.market) : "—"),
+                  h("Text", {fontSize: 10.5, fontWeight: 600, fontFeatures: "tnum", textColor: c, singleLine: true},
+                    q ? formatPercent(p) : errors[e.symbol] ? errorText(errors[e.symbol]) : "…")));
+            }),
+        watchlist.length > shown.length
+          ? h("Text", {fontSize: 10.5, textColor: "textMuted", paddingX: 6}, T.more(watchlist.length - shown.length)) : null);
+    })() : undefined,
+  };
+}
+
 // ---------------------------------------------------------------- worker
 
 export default {
@@ -1109,6 +1322,7 @@ export default {
     adopt(env);
     // Names in the reader's language come from the catalog; English ones also come with each quote.
     if (READER !== "en") void ensureCatalog();
+    await probe();
     // A long watchlist keeps loading in the background; the hook returns within its budget.
     await Promise.race([run(), sleep(10000)]);
   },
@@ -1130,6 +1344,7 @@ export default {
     const tray = {
       ...(showText ? {title: trayText} : {icon: LOGO_URI, iconTemplate: true}),
       tooltip: trayText || "Pulse",
+      ...(showText && inputs.menubar !== "quote" && caps["render.tray.content"] ? {content: trayContent(first, trayText)} : {}),
       error: stale || "",
       menu: [
         {label: T.refresh, onClick: refresh},
@@ -1149,6 +1364,8 @@ export default {
     };
     return {
       tray,
+      widget: widgets(),
+      notch: notchView(),
       panel: h("Column", {preferredWidth: WIDTH, preferredHeight: height, fill: true, minHeight: 0, safeArea: true,
           shortcuts: {"CmdOrCtrl+R": refresh, "CmdOrCtrl+F": openAdd, "Escape": escape}},
         mode === "add" ? addView() : q ? detailView(q, refresh) : [header(refresh), listView(refresh)],
@@ -1157,6 +1374,11 @@ export default {
   },
 
   event(name, payload) {
+    // Opening the panel or the island catches up when automatic refresh paused (on battery, for one).
+    const behind = () => Date.now() - lastSuccess > 60000 && !inFlight;
+    if ((name === "lifecycle" && payload?.type === "expand") || (name === "outputs" && payload?.notch === "expanded")) {
+      if (behind()) void run();
+    }
     if (name === "lifecycle" && payload && payload.type === "collapse") {
       // Reopening the panel starts from the watchlist, as Pulse for Mac does.
       selected = null;

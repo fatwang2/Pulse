@@ -1,5 +1,9 @@
 # Pulse Changelog
 
+## [Favorites Widget] - {PR_MERGE_DATE}
+
+- Favorites widget: your favorites' prices, changes and today's charts at the top of Root Search, against the previous close and refreshed every five minutes. Until you pin a favorite it shows the major indices.
+
 ## [Price Colors] - 2026-11-18
 
 - Add a Price Colors preference to show gains in red, for stocks only or for everything.

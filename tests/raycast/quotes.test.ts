@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chartSvg } from "../../raycast/src/lib/chart";
 import { formatAxis, formatChange, formatNumber, formatPrice } from "../../raycast/src/lib/format";
-import { decodeSpark, decodeYahooChart } from "../../raycast/src/lib/quotes";
+import { decodeKlines, decodeSpark, decodeSparkLines, decodeYahooChart } from "../../raycast/src/lib/quotes";
 
 const now = Date.UTC(2026, 10, 2, 16, 0);
 const start = Date.UTC(2026, 10, 2, 14, 30) / 1000;
@@ -92,4 +92,33 @@ test("draws a chart only with two or more points", () => {
   const svg = chartSvg({ ...options, series });
   assert.ok(svg?.startsWith("<svg"));
   assert.ok(svg?.includes("#3DD27A"), "a rise above the previous close is green");
+});
+
+test("spark lines keep the day's closes at their times, skipping empty bars", () => {
+  const lines = decodeSparkLines(
+    ["AAPL"],
+    {
+      AAPL: {
+        symbol: "AAPL",
+        timestamp: [start, start + 300, start + 600],
+        close: [200, null, 202],
+        previousClose: 199,
+        start,
+        end: start + 23400,
+      },
+    },
+    now,
+  );
+  assert.deepEqual(lines.AAPL.series, [
+    { time: start * 1000, price: 200 },
+    { time: (start + 600) * 1000, price: 202 },
+  ]);
+  assert.equal(lines.AAPL.previousClose, 199);
+  assert.deepEqual(lines.AAPL.window, [start * 1000, (start + 23400) * 1000]);
+  assert.equal(lines.AAPL.price, 202);
+});
+
+test("klines become close prices at each bar's close time", () => {
+  const series = decodeKlines([[0, "1", "1", "1", "100.5", "1", 1_000], [0, "1", "1", "1", "0", "1", 2_000], "junk"]);
+  assert.deepEqual(series, [{ time: 1_000, price: 100.5 }]);
 });

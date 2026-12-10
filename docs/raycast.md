@@ -1,8 +1,12 @@
 # Pulse for Raycast
 
-- A Raycast Store extension with one command, Search Symbol. Keep it a lookup
-  tool: no menu-bar command and no watchlist, so it does not duplicate Pulse
-  for Mac. Watchlists over the Mac app's local MCP are a later version.
+- A Raycast Store extension: Search Symbol, Favorites in Menu Bar, the
+  Favorites widget in Root Search (`src/widgets/favorites.tsx`, needs
+  `@raycast/api` 2.16+) and `@pulse` AI tools. Favorites live in Raycast's
+  LocalStorage (`favorites-v1`) and every command shares them. The owner
+  approved the menu bar and favorites on 2026-11-12: the Mac app targets
+  heavier users. Outside contributions land in `raycast/extensions` first;
+  sync them back here before the next publish.
 - Search reuses Pulse's published catalog (`symbols-v1.json`, built by
   pulse-server) and the Mac app's ranking (exact, then prefix, then substring;
   popularity inside a tier). Never build a separate index or call a search API.

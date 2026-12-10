@@ -25,6 +25,9 @@ and today's chart.
 - **AI**: ask `@pulse` things like "how is 台積電 doing today?", "how are my
   favorites doing?" or "add Bitcoin and Tencent to my favorites". Pulse finds
   the symbols, prices them, and asks before changing your favorites.
+- **Favorites widget**: add it with Manage Widgets to see your favorites'
+  prices, changes and today's charts at the top of Root Search, refreshed
+  every five minutes. Until you pin a favorite it shows the major indices.
 - **Red or green for gains**: pick the colors your market uses in the
   preferences, for stocks only or for crypto as well.
 

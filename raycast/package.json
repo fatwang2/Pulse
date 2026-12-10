@@ -79,6 +79,14 @@
       ]
     }
   ],
+  "widgets": [
+    {
+      "name": "favorites",
+      "title": "Favorites",
+      "description": "Your favorite symbols' prices, changes and today's charts in Root Search. Shows the major indices until you pin a favorite.",
+      "interval": "5m"
+    }
+  ],
   "tools": [
     {
       "name": "search-symbols",
@@ -403,7 +411,7 @@
     }
   ],
   "dependencies": {
-    "@raycast/api": "^2.10.1",
+    "@raycast/api": "^2.16.0",
     "@raycast/utils": "^2.3.3",
     "opencc-js": "^1.4.2"
   },

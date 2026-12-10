@@ -14,7 +14,7 @@ It runs at `127.0.0.1` and answers only to your token.
 
 > Pulse MCP is part of the closed-source Pulse for Mac app. It isn't a separate
 > package or a hosted service, and this folder holds documentation only.
-> Every feature, MCP included, is free for 30 days; then Pulse is a one-time
+> Every feature, MCP included, is free for 14 days; then Pulse is a one-time
 > purchase. See [pricing and downloads](https://www.pulseticker.app/buy?utm_source=github&utm_medium=mcp-readme).
 
 | | |

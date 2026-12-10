@@ -14,7 +14,7 @@ server built into Pulse for Mac.
 
 | Edition | Runs in | What it does | Status | Get started |
 | --- | --- | --- | --- | --- |
-| **Pulse for Mac** | macOS menu bar | Named watchlists, intraday and candlestick charts, positions and P&L, MCP server | Closed source, paid, 30-day free trial | [Website](https://www.pulseticker.app/) · [App Store](https://apps.apple.com/app/id6812160110) |
+| **Pulse for Mac** | macOS menu bar | Named watchlists, intraday and candlestick charts, positions and P&L, MCP server | Closed source, paid, 14-day free trial | [Website](https://www.pulseticker.app/) · [App Store](https://apps.apple.com/app/id6812160110) |
 | **Pulse MCP** | Pulse for Mac | Quotes, symbol search, watchlists and positions for AI agents | Built into Pulse for Mac (docs only) | [Guide](mcp/README.md) |
 | **Pulse for Claude Code** | Claude Code, Claude Desktop's Code tab | Prices above the prompt, `/pulse` panel to manage tickers | Open source, MIT | [Guide](plugins/claude-code/README.md) |
 | **Pulse for opencode** | opencode | Sidebar watchlist with today's line and a detail view, quote band | Open source, MIT, on npm | [Guide](opencode/README.md) |
@@ -36,7 +36,7 @@ tracking. Visit [pulseticker.app](https://www.pulseticker.app/) for features,
 downloads, and current purchase terms, or get Pulse from the
 [Mac App Store](https://apps.apple.com/app/id6812160110).
 
-Pulse for Mac is a paid app with a **30-day full-feature trial**, followed by
+Pulse for Mac is a paid app with a **14-day full-feature trial**, followed by
 a **one-time purchase**. See [pricing and downloads](https://www.pulseticker.app/buy).
 
 The website version can also be installed with [Homebrew](https://brew.sh/):

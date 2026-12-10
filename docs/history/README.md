@@ -13,7 +13,7 @@ plugin instead. The historical Mac edition receives no new features.
 
 Historical free DMG/ZIP assets and the existing Sparkle feed are preserved.
 Users can decline a commercial update and keep their free version. Upgrading to
-the commercial direct edition starts a **30-day full-feature trial**, followed
+the commercial direct edition starts a **14-day full-feature trial**, followed
 by a one-time purchase; update notes explain the purchase terms.
 
 Current Mac and website source are private. Public Mac release tags and

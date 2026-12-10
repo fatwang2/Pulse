@@ -51,7 +51,7 @@ Restart Claude Code or run `/reload-plugins` to apply the update.
 Pulse CC comes from the makers of
 [Pulse for Mac](https://www.pulseticker.app/?utm_source=claude-code&utm_medium=readme&utm_content=section):
 quotes in your Mac menu bar, with intraday and candlestick charts, multiple
-watchlists and position P&L. Free for 30 days, then a one-time purchase.
+watchlists and position P&L. Free for 14 days, then a one-time purchase.
 
 <a href="https://www.pulseticker.app/?utm_source=claude-code&utm_medium=readme&utm_content=screenshot"><img src="https://www.pulseticker.app/press/pulse-mac-01.png" width="560" alt="Pulse for Mac in the macOS menu bar"></a>
 
